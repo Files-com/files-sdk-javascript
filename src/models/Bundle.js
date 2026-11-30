@@ -774,8 +774,8 @@ class Bundle {
       }
     }
 
-    if (!params.recursive) {
-      if (this.attributes.recursive) {
+    if (params.recursive === undefined || params.recursive === null) {
+      if (this.attributes.recursive !== undefined && this.attributes.recursive !== null) {
         params.recursive = this.recursive
       } else {
         throw new errors.MissingParameterError('Parameter missing: recursive')

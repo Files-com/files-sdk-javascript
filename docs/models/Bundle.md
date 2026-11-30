@@ -493,6 +493,7 @@ await bundle.update({
 const bundle = await Bundle.find(id)
 
 await bundle.updateBundle({
+  'path': "path",
   'recursive': true,
 })
 ```

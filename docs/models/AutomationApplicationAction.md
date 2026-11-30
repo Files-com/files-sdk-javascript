@@ -7,7 +7,8 @@
   "application": {
     "key": "example",
     "name": "example",
-    "brand": "example"
+    "brand": "example",
+    "logo_url": "example"
   },
   "key": "example",
   "name": "example",

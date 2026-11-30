@@ -29,6 +29,9 @@ declare class AutomationApplication {
   /** Application branding key. */
   readonly brand?: string | null
 
+  /** URL of the application's square logo image. */
+  readonly logo_url?: string | null
+
   /** Stable application key. */
   getKey(): string | null | undefined
 
@@ -37,6 +40,9 @@ declare class AutomationApplication {
 
   /** Application branding key. */
   getBrand(): string | null | undefined
+
+  /** URL of the application's square logo image. */
+  getLogoUrl(): string | null | undefined
 
   static default: typeof AutomationApplication
 }
@@ -52,6 +58,9 @@ declare namespace AutomationApplication {
 
     /** Application branding key. */
     brand?: string | null
+
+    /** URL of the application's square logo image. */
+    logo_url?: string | null
   }
 }
 

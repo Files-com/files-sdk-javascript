@@ -53,6 +53,9 @@ class AutomationApplication {
 
   // string # Application branding key.
   getBrand = () => this.attributes.brand
+
+  // string # URL of the application's square logo image.
+  getLogoUrl = () => this.attributes.logo_url
 }
 
 export default AutomationApplication
