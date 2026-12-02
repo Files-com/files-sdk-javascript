@@ -1,6 +1,6 @@
 {
   "name": "files.com",
-  "version": "2.0.65",
+  "version": "2.0.66",
   "description": "Files.com SDK for JavaScript",
   "keywords": [
     "files.com",
@@ -64,6 +64,9 @@
     "nock": "^13.4.0",
     "typescript": "5.9.3",
     "typescript-current": "npm:typescript@7.0.2"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.2"
   },
   "scripts": {
     "build": "./node_modules/.bin/babel src -d lib",
