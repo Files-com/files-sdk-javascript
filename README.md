@@ -1,13 +1,8 @@
 # Files.com JavaScript SDK
 
-The Files.com JavaScript SDK provides a direct, high performance integration to Files.com from applications written in JavaScript.
+The Files.com JavaScript SDK lets JavaScript applications manage files, folders, users, and other resources through the Files.com API.
 
-Files.com is the cloud-native, next-gen MFT, SFTP, and secure file-sharing platform that replaces brittle legacy servers with one always-on, secure fabric. Automate mission-critical file flows—across any cloud, protocol, or partner—while supporting human collaboration and eliminating manual work.
-
-With universal SFTP, AS2, HTTPS, and 50+ native connectors backed by military-grade encryption, Files.com unifies governance, visibility, and compliance in a single pane of glass.
-
-The content included here should be enough to get started, but please visit our
-[Developer Documentation Website](https://developers.files.com/javascript/) for the complete documentation.
+The [developer documentation](https://developers.files.com/javascript/) provides the complete API reference and additional guides for integrating the SDK into your application.
 
 ## Node.js Requirements
 
@@ -15,350 +10,17 @@ Version 2 of the `files.com` package requires Node.js 22 or later in the applica
 
 If your application runs on an earlier Node.js version, keep your existing 1.x version of `files.com` until you upgrade Node.js, then move to version 2.
 
-## Application Logger
-
-The SDK writes its log messages to the console by default. To send them to your application's logger instead, pass any object with `error`, `warn`, `info` and `debug` methods to `Files.setLogger`. Each message goes to the method for its level, with the SDK's original values and no `[level]:` prefix. The SDK log level still decides which messages are sent, so debug messages are only sent after you select `LogLevel.DEBUG`.
-
-```javascript
-import Files from 'files.com/lib/Files.js';
-import { LogLevel } from 'files.com/lib/Logger.js';
-
-Files.setLogger(applicationLogger);
-Files.setLogLevel(LogLevel.DEBUG);
-
-// Send SDK log messages to the console again.
-Files.setLogger(null);
-```
-
-`Files.setLogger` throws a `ConfigurationError` if the object is missing any of those methods. The logger is a single global setting for the SDK.
-
-`LogLevel.DEBUG` alone logs every request and response, like `curl --verbose`: each request's method, URL, options, headers and body, and each response's status, headers and any JSON or text body, including retried requests and requests to storage. A File's downloads log each request and each response's status and headers, including range responses that are refused or left unused, and then log each chunk of the body as it is read, with the file bytes it holds (`Response Data (bytes 0-65535): `). Streams are logged as they are consumed, by their own reader, never by a second one: a body that `Api.sendRequest()` returns unread, as a stream, is logged chunk by chunk (`Response Data: `) as you read it; a stream request body (`Request Data: `) as the HTTP client reads it, a byte stream staying a byte stream that a BYOB reader can read, the body's lock released once it has ended, failed or been cancelled; a body discarded before a retry, or drained because nobody needs it, as it is drained; and a refused response's unread body is read as text, at most 64 KiB, and logged before the call fails with the response's own error. No chunk is copied or held for the log, nothing is read ahead of its reader, and below DEBUG nothing is done per chunk. Debug output is unredacted, so it includes API keys, session IDs, signed URLs and file contents: use it only where that exposure is acceptable. `debugResponseHeaders` is kept for compatibility and is no longer needed to log response headers, and `debugRequest` adds a `Request Options:` entry with only the parameter names.
-
-## Clients
-
-`Files.setApiKey()` and the other `Files` methods configure the SDK globally, and static model methods such as `User.list()` use those global settings. To work with more than one API key, site or workspace at a time, create a client with settings of its own, with `new FilesClient(config)` or `Files.createClient(config)`, which makes the same client:
-
-```javascript
-import FilesClient from 'files.com/lib/FilesClient.js';
-
-const client = new FilesClient({
-  apiKey: 'YOUR_API_KEY',
-  baseUrl: 'https://MY-SUBDOMAIN.files.com',
-  workspaceId: 0,
-  logger: console, // optional: any object with error, warn, info and debug methods
-});
-
-const [user] = await client.users.list({ per_page: 1 });
-user.setName('New Name');
-await user.save(); // sent with the client's settings
-```
-
-Use the `headers` option for integration metadata. Do not put API keys, passwords, or other credentials in it. Use the SDK's API key or session settings for Files.com authentication.
-
-- A client starts from the SDK's defaults, not from the global settings, and copies its settings and headers. Changing the object you passed, or the global settings, does not change the client afterwards, and a client without an API key or session never uses the global ones. Both throw a `ConfigurationError` for a setting they do not know, or for a `logger` without `error`, `warn`, `info` and `debug` methods.
-- Its resources, such as `client.users` and `client.apiKeys`, offer the models' static methods with the same arguments. A call's options override the client's settings for that call, such as `client.users.list({}, { workspaceId: null })`, without changing the client or its other calls.
-- Models that a client's call returns keep the client and a copy of that call's options, taken when the call began, so their own methods and `save()` make their requests as the call did, with the same API key, workspace and headers. Changing your options object afterwards does not change them. The call's `signal` is not kept: it cancels that call alone.
-- For each request and redirect, per-call agent options take precedence: `getAgentForUrl`, `agent`, `httpsAgent`, then `httpAgent`. If none selects an agent, the client uses its `getAgentForUrl` callback, then its `agent`. Agents and callbacks are used by reference; `getAgentForUrl` must return synchronously.
-- A client logs with its own `logLevel`, `logger`, `debugRequest` and `debugResponseHeaders` settings, which default to those of a fresh SDK (`LogLevel.INFO`, the console, off and off), not to the global ones. At `LogLevel.DEBUG`, each response's status and headers are logged. `Files.setLogLevel()`, `Files.setLogger()` and `Files.configureDebugging()` apply to calls made without a client. `Logger.pause()` pauses every client's messages too.
-- `client.files` offers File's static methods and its upload, copy and move helpers, such as `client.files.uploadData()` and `client.files.copyToRemoteServer()`, whose API requests use the client's settings. A File it returns keeps the client, as other models do, for its own methods and downloads. A File's `copyTo()` and `moveTo()` given options of their own use them instead of the File's, as before, but still with the File's client unless the options name another. Through a client, an upload's parts go to storage through the agent the call's options or the client choose and the client's `fetch`, with the call's `signal` and `timeoutSecs` and the client's retry, timeout and log settings. A File's downloads use that agent too, log with the client's log settings, and go through the File's or the client's `fetch` when one is set (see [Retries, timeouts and the HTTP client](#retries-timeouts-and-the-http-client)). Without a client, uploads and downloads choose their agent as before, and use the global settings.
-
-## Retries, timeouts and the HTTP client
-
-Requests are retried up to `maxNetworkRetries` times, 3 by default, whatever their method: after a network failure, an attempt that ran out of time before its response arrived, a 429 Too Many Requests, or a server error other than 501 Not Implemented. Requests are not retried after the call's `signal` aborts, a TLS certificate fails verification, a URL or a redirect's `Location` cannot be fetched, or the redirect limit is reached, since those fail the same way every time. A body that cannot be sent again, such as a stream already read, is not retried either. A browser's opaque network error is retried as a network failure, since it says no more. Each retry is logged at INFO with its reason, wait and number.
-
-- **API requests** wait `minNetworkRetryDelay`, 0.1 seconds by default, before the first retry, and twice as long before each later one, up to `maxNetworkRetryDelay`, 1.5 seconds by default: 100, 200 and 400 ms with the defaults.
-- **Requests to storage**, an upload's parts and a File's downloads, are retried by their transfer, one attempt at a time, so that no retry loop runs inside another. After a 429 or 503 Service Unavailable, they wait as long as `Retry-After` asks (in seconds or as a date), or not at all without one, so that the signed URL does not expire meanwhile, and the transfer's controller admits nothing new until then. After any other transient failure, they wait 100 ms. Only the failed part is sent again, with the same number and bytes, and only when its grant allows parallel parts and its `retry_parts` is not `false`, whether or not the upload sends its parts in parallel; a renewed grant that withdraws it makes the part's failure the upload's. Each part, and each range of a download, counts its own retries, and any byte a download gains restores them. A URL known to have expired is never sent: not for the first time, not after a retry's wait, not once the request's callbacks (the logger, the agent's choice) have run, and never as a redirect's `Location`. Its expiry is known from the part's `expires` or from the URL's own signature: `X-Amz-Date` with `X-Amz-Expires`, `X-Files-Date` with `X-Files-Expires`, `X-Goog-Date` with `X-Goog-Expires`, or Azure's `se`. An upload instead asks for that part's grant again, at most once for its first send and once for each retry, and sends the same bytes to the new URL, calling `determinePartUploadUri` again for it. The part fails, unsent, if that URL has expired too. A part whose request storage answered with a redirect to an expired URL was sent, and may have been stored, though the redirect is never followed: it is sent again, to a renewed grant, only as a retry, counted as one, that its grant allows, and otherwise the upload fails with the expired-URL `FilesError`. So is a part storage answered by saying its URL has expired (see `isUrlExpiredResponse` below), whatever the URL's own expiry or this machine's clock say, except that the upload otherwise fails with that answer's status. Any other refusal, such as a plain `AccessDenied` 403 or `SignatureDoesNotMatch`, renews nothing. A download asks the File's own context for its URL again (see [Downloads](#downloads)); `Api.sendFilePart()` fails without sending it. The check uses this machine's clock.
-- **Waits that cannot be scheduled:** a wait longer than a timer allows, about 24.8 days, such as an enormous `Retry-After`, is never shortened. The request is not retried, and fails with its last response or error.
-- **Unknown outcomes:** the request that completes an upload is retried only after a 429 or a failure to reach the API at all. After a server error, a broken connection or a timeout, the upload may or may not have completed. The same holds for any failure or 429 after the API answered the request with a redirect. In all of these cases the request is not sent again, and the upload rejects with that error. Check the destination before uploading again. Once Files.com has answered that it is finalizing the upload (see [Uploads](#uploads)), each request for the outcome is retried as any other request is, since Files.com answers it without finalizing the upload again; one whose retries run out leaves the outcome unknown too.
-- **Upload parts' responses:** a part is done, and frees its place among the parts under way, only once its response's body has been read to its end, or stopped by its attempt's budget or the call's `signal`. A part storage has accepted stands whatever becomes of that body, and is never sent again for it.
-
-`networkTimeout`, 110 seconds by default, is one budget for each attempt: it covers connecting, the response's headers and reading its body to the end, a body returned unread as a stream included. This leaves room for 30 seconds to connect and 80 to read. Such a body, from `Api.sendRequest()` or `Api.sendFilePart()`, is a Node.js stream or a WHATWG `ReadableStream`, as your HTTP client gives it, and is read only as you read it. The budget and the call's `signal` stop applying to it once it has been read to its end, has failed, or has been cancelled or destroyed. Until then, the budget stops it with a "Request timed out" `FilesError`, and the call's `signal` with the signal's reason: a WHATWG stream fails with the reason itself, whatever it is, and its source is cancelled with it; a Node.js stream fails with the reason itself when it is truthy, or else, since a Node.js stream cannot fail with `null`, `false`, `0`, `NaN` or `''`, with an `Error` named `AbortError` whose `cause` is the reason, as Node.js's own `addAbortSignal()` gives. A WHATWG stream whose source fails fails with that source's error, even before you read it, and a later abort does not replace it. A WHATWG byte stream stays a byte stream, which BYOB readers can read, and its source is read with a BYOB reader. A response without content, a 204, a 205 or one with `Content-Length: 0`, has nothing more to read: its empty body is still returned, unread, but neither applies to it once the call has resolved, so a call such as a model's `delete()` holds nothing afterwards. Each retry has its own budget, waiting between attempts counts toward none, and nothing limits a call as a whole. `timeoutSecs` changes it for one call, and 0 or less means no limit. An upload's parts have the same budget. So does each request of a File's download, through a configured `fetch` or through Node.js's `https`, which must read its response within it, the File's `timeoutSecs` or else its settings' `networkTimeout`, never extended by what arrives; a response it stops is asked for again from the bytes not yet delivered, as a broken one is. For large files, raise the File's `timeoutSecs` or its client's `networkTimeout`, or set it to 0.
-
-To send requests with an HTTP client of your own, such as one for a corporate proxy, a custom TLS stack or instrumentation, set `fetch` to a function with the signature of the standard `fetch()`, such as Node.js's own `fetch` or a wrapper around it:
-
-```javascript
-const client = new FilesClient({
-  apiKey: 'YOUR_API_KEY',
-  fetch: (url, init) => instrumented(url, init), // or Node.js's own fetch
-});
-
-Files.configureNetwork({ fetch }); // for calls made without a client
-await User.list({}, { fetch: otherFetch }); // for one call
-```
-
-A call's own `fetch` comes first. Otherwise a call made through a client uses the client's `fetch`, or else the SDK's own, cross-fetch: a client never uses the global setting, as it uses none of the global settings. Only a call made without a client uses the global `fetch` from `Files.configureNetwork()`, or else cross-fetch, as before. Your `fetch` sends the API's requests and requests to storage: an upload's parts, and a File's downloads when the File's own options have a `fetch`, or else its client's settings, or, for a File without a client, the global ones. Such a download asks for the whole file in one GET, never split into ranges at once, with `Accept-Encoding: identity` so that the stored bytes arrive as they are; a response that breaks is followed by one for the rest of the same version. Each request is retried as storage's requests are, and read within its attempt's budget. Without a configured `fetch`, a File's downloads use Node.js's `https` with their agent, ranges included, as before.
-
-The SDK still follows redirects, retries, times out and logs each request itself, and chooses its agent, which it passes as `init.agent`; a client that has no use for agents ignores it. Your `fetch` must:
-
-- leave redirects to the SDK: given `redirect: 'manual'`, resolve with the redirect's response and its `Location` instead of following it. A response your `fetch` reports as `redirected` fails the request.
-- send each request once, without retrying it itself. The SDK's retry policy decides what is sent again, such as an upload part that must not be.
-- stop the request, and its response's body, once `init.signal` aborts. It aborts when the call's signal does, when the attempt's budget runs out, when a download stops early or fails, or when one of an upload's parts fails, for its other parts still under way.
-- send a Node.js stream body, which comes with `duplex: 'half'`.
-- reject as Node.js does for a TLS certificate that fails verification, with that `code` on the error or its `cause`, if such failures should not be retried.
-
-A File's download takes a `signal` of its own in its options: models do not keep a call's signal.
-
-## Uploads
-
-Each upload has two forms: the source first, the idiomatic order, and the destination first, as the SDK has always had it. Both stay, with the same behavior; nothing guesses which string is which.
-
-```javascript
-await File.upload('local/report.csv', 'reports/report.csv');           // the same as uploadFile('reports/report.csv', 'local/report.csv')
-await File.uploadFromData('hello', 'reports/hello.txt');               // uploadData('reports/hello.txt', 'hello')
-await File.uploadFromStream(stream, 'reports/big.csv', {}, { size });  // uploadStream('reports/big.csv', stream, {}, { size })
-await File.uploadFileToRemoteServer('local/report.csv', 1, 'report.csv'); // uploadToRemoteServer(1, 'report.csv', 'local/report.csv')
-await File.uploadFileToRemoteServer('local/reports/report.csv', 1);       // to report.csv at the remote server's root
-await client.files.upload('local/report.csv', 'reports/report.csv', { mkdir_parents: true });
-```
-
-`uploadFileToRemoteServer()`, `uploadFileToSnapshot()` and `uploadFileToChildSite()` take their destination path after the destination's ID; left out, or `undefined`, it is the source file's own name, at the destination's root. Any path given is used as it is.
-
-An upload follows the [public REST upload guide](https://developers.files.com/rest/files/files/#upload-file-optimized). It begins with `begin_upload`, with the known size and `with_direct_connection_info`, then asks for its parts' grants in batches, ahead of the parts that need them, but never beyond the parts its plan, size or the grant's `available_parts` allow; a grant asked for ahead that fails, or is never used because the source ended, fails nothing, and every request for grants has settled before the upload does. It completes with `action: 'end'`, the upload's `ref` and its exact size, at the path it was started at, and with every part's `ETag` when storage returned them: an upload whose storage returned none completes without them, while one missing some part's `ETag` is refused before it completes. `mkdir_parents`, `with_rename`, `buffered_upload` and `restart` go to `begin_upload`, the others to the completion.
-
-The completion also sends `async_finalize: true`, set by the upload itself. Files.com then finalizes an upload to a remote server integration or a Files Agent in the background, and may answer `202` with `{ status: 'pending', ref }` until it has; for any other destination, and from a Files.com that does not know the parameter, it answers with the File as before. After each pending answer the upload reports its progress once (`finalizing`, below), waits (one second after the first pending answer, two after the second and three after each later one) and sends the same completion again, with the same `ref`, size, ETags and other parameters, and with the credentials, workspace, headers and site the first one was sent with, until Files.com answers with the File, which the upload resolves with, or with an error. An API error answer, such as the finalization's own failure, is the upload's outcome, with `completionUnknown: false`. A pending answer that is not a JSON object with status `pending` and the upload's own `ref` leaves the outcome unknown (`completionUnknown: true`), and nothing is sent again. `signal` stops the wait, the pause between requests included, and the upload rejects with its reason; an error `onProgress` throws for a pending answer stops it too, with `completionUnknown: true`. Either way Files.com may still complete the upload. There is no deadline beyond `signal` and each request's own `timeoutSecs`.
-
-- **Sources.** `upload()` (and `uploadFile()`) opens the file once the upload's file has been admitted (see `maxConcurrentFiles` below) and before it begins, takes its size, reads each part at its own position and closes the file once the upload settles. `uploadFromData()` accepts a string, bytes or an `ArrayBuffer`, or an array of string or byte chunks, all of a known size. Bytes, or an array with byte chunks in it, are copied into memory of the SDK's own during the call itself, so you may change or reuse your buffers, and the array, as soon as it returns; or, when they cannot be copied now (see Buffers below), the call is refused with a `FilesError` before anything is sent. A string, or an array of strings, cannot change: each part is encoded as UTF-8 as it is read, with nothing copied beforehand, from the strings the array held at the call. A stream, or an iterable, is read only as its parts need bytes and never closed, ended or destroyed. Each chunk it gives is taken whole and copied at once, the bytes of the part being read into that part's own buffer and the rest into a copy of the SDK's own for the parts after, so changing a chunk once the upload has taken it changes nothing uploaded, a part sent again included. Its size is unknown unless `options.size` gives it, and an upload of unknown size sends its parts one at a time, in order, finding the end of the stream before asking for a grant it might not need. Transfer-specific options are checked before the source is opened or a request is sent; invalid transfer options reject with an `InvalidParameterError`, having opened nothing, copied nothing and added no listener to a stream. The request options an upload also takes keep their own behavior.
-- **Parts.** With a known size and a grant that fixes no length or checksum, the SDK plans the parts: for S3, Files.com's own storage or a customer's bucket, parts of at least 8 MiB, larger to fit 10,000 parts (or a smaller `available_parts`) of at most 5 GiB, so that files over 1 TB fit; for a remote server integration or Files Agent, which the grant's valid `direct_connection_info` identifies, the API's part size, numbered with the URL's `part_number` and `part_offset`, with no 10,000-part limit. Otherwise each part is as large as its grant's `partsize`, and a grant that asks for the whole file sends it in one request.
-- **Each part's request** is the grant's: its `http_method`, its exact `headers` and signed URL, and its bytes as the raw body or, when the grant has form `parameters`, as the last field of a multipart form, with its size and type where the grant's `send` places them. A binding the SDK cannot keep exactly, such as a fixed length that differs from the part's, a form `Content-Type` other than `multipart/form-data`, or one without the boundary the form needs, or two values for one field, refuses the part before anything is sent; a boundary the grant gives is kept. Each grant must keep the upload's `ref` and, when it gives a `path`, the path the upload is for, in its workspace: the one the request acts in (`workspaceId`), or that its path names as a site path (`_/Workspaces/<id>/...`), or, when neither names one, the one the API's first answer names. Within it, the path may be given as is or as the site path, or, with `with_rename`, be the file in the same folder the API renamed it to; every later grant must give that same file, and none another workspace.
-- **Parallel parts** go only when the grant allows it (`parallel_parts`) and the size is known. A later grant that no longer allows it makes the rest go one at a time, in order, once the parts already sent have settled.
-- **Ending.** Once a part fails or `signal` aborts, nothing more is sent or read, any wait for the stream included, and the upload's other parts still under way are stopped, even without a timeout; no other upload, of its job or not, is. The upload rejects with that first failure, or the signal's reason, unchanged, `null`, `NaN` and other falsy values included, never with the stop, once every part already sent has settled; it never completes. Retries and unknown outcomes are described under [Retries, timeouts and the HTTP client](#retries-timeouts-and-the-http-client); an error that leaves the completion's outcome unknown has `completionUnknown: true`.
-
-## Transfer concurrency
-
-How many part or range requests a transfer has at once is chosen by a concurrency controller that measures them: their accepted bytes, durations and the time the target was in use, with a monotonic clock. A window of attempts is judged only when the requests filled the target for most of it; its throughput, and a queue estimate from how much slower its bytes went than the fastest seen, decide what happens next.
-
-- **Uploads to S3, `startup: 'default'`** (the default): start at one part, and add half again (ceil(n/2)) when a judged window shows no queue, keeping the raise if its second window delivers at least baseline × (1 + 0.5·d/n) with little queueing, or else withdrawing it and resting for two windows. A window of 96 MiB/s or more ends this at once. The warm start ends at the policy start, 32. An upload is to S3, Files.com's own storage or a customer's bucket, unless its first grant identifies a remote server integration or Files Agent.
-- **Uploads to S3, `startup: 'aggressive'`**: start at the policy start, 32, at once.
-- **Uploads to a remote server integration or Files Agent** have no warm start, whichever startup is chosen: they start at the policy start, 32, at once, and keep a controller of their own, apart from S3 uploads, within a job too.
-- **All of them then follow the same ordinary policy and ceiling**: a probe of 4 more requests is kept when a window gains 1% over its level and withdrawn after two that do not; rising queueing with falling throughput backs off by 8%, down to 4 at the least; a transient failure shrinks the target by 35% and a throttle by 10%, once for all the attempts that began before it, and a throttle's `Retry-After` holds back every new admission until it is over. No choice raises the cap: `maxConcurrency` (32 by default, at most 1024), which the policy start never exceeds, and the request budget bound them all, and a grant that does not allow parallel parts sends them one at a time whatever the startup.
-- **Downloads** that are split start at 8 ranges, with no warm start, and follow the same ordinary policy, measuring only network time: time spent waiting for the disk or paused is left out.
-- **Fixed:** `concurrency: n` fixes an upload's parts at once, still within `maxConcurrency` when that is given too; it cannot be given with `startup`. Transfer-specific options are checked before anything is sent.
-
-The hard budgets are separate from the controller: without a job, every transfer of the process shares 32 storage requests at once in each direction and 256 MiB of upload data, and learns on its own. A request permit is given back while a part waits to be retried, while its buffer stays held, and while a transfer is paused.
-
-```javascript
-const job = new Files.TransferJob({ maxConcurrency: 32, maxBufferBytes: 256 * 1024 * 1024, maxConcurrentFiles: 4 });
-await Promise.all(paths.map(path => File.upload(path, `reports/${path}`, {}, { job })));
-job.snapshot(); // { maxBufferBytes, maxConcurrency, maxConcurrentFiles, controllers: [{ key, target, phase, decisions, ... }] }
-```
-
-A `Files.TransferJob` gives the transfers given it as `options.job` budgets of their own, `maxConcurrency` requests at once in each direction (the job's configured limit, 32 by default), `maxBufferBytes` of upload data and `maxConcurrentFiles` files at once (no limit by default), and one controller for each compatible kind of transfer: the same direction, destination kind (S3 or remote), startup and concurrency options. What one file's parts teach it carries over to the next file of the job; separate jobs, and transfers without a job, never share what they learn. A job's budgets cover each transfer method from its call until it settles, an upload's own `begin_upload` and completion requests included. API calls made before a transfer, such as `File.find()` and `file.download()` that give a File its `download_uri`, are not governed by the job: to bound that whole sequence, admit it yourself, for example with a counter of your own around `download()` and `downloadToFile()`.
-
-**Buffers.** `maxBufferBytes` is one ceiling for all the upload data the SDK holds in a job, or, without one, in the process: each byte is admitted against it before it is allocated, whatever holds it.
-
-- **Parts** count from before they are read until they settle: each part's own buffer, unless it is a view of a copy of data in memory, and, for a grant with form fields, the form, made while that buffer still holds the part's bytes, so both count; the form's text is encoded straight into it. A renewed grant's form is made within the earlier form when it has room; one that needs more is given room only at once, within the limit, or else the upload fails with a `FilesError`. A part that does not fit waits for room.
-- **Copies of data in memory**, which `uploadFromData()` makes of bytes as it is called, cannot wait: a copy is made only when the upload's file admission is free at once (`maxConcurrentFiles`), so that no upload waits for its file holding room that the uploads already admitted may need, and only when it fits in the room left, or, when it is larger than the whole budget, only while nothing else is held, so that it is held alone. Otherwise the call is refused at once with a `FilesError` saying why, before anything is copied or sent: upload the data once room or a file is free, or give it as a string, a stream or a file. Strings need no copy, and wait for their file as any upload does. A copy is held, its parts views of it, from the call until the upload settles.
-- **The rest of a stream's chunk** beyond the part being read must be copied the moment the stream gives the chunk, before its size can be known. Each part read from a stream is admitted with room besides for such a rest, within the limit: the largest chunk the stream has given so far, or, before any, its buffer's `highWaterMark` for a stream of bytes. A rest larger than that room is admitted at once when it fits within the limit, or, beyond it, only while nothing but that upload's own bytes is held, as for a chunk larger than the whole budget given to an upload alone. Otherwise the upload fails with a `FilesError` before the rest is copied; the chunk it took from the stream is not kept. Give the stream in smaller chunks, or the budget more room, if that happens. A stream is read only while no other upload is beyond the limit, and the parts that then take their bytes from a rest held beyond it are admitted one at a time. Looking ahead for a stream's end takes nothing from it.
-
-So the SDK holds at most `maxBufferBytes` of upload data, except that one upload at a time may hold more, and only while it holds the budget alone: a copy larger than the whole budget; the rest of a stream chunk, with the one part reading from it; or a part that, with its upload's own copy or chunk rest, could never fit within the whole budget, admitted only once nothing but that is held. No other part goes beyond the limit: it waits for room. Should every byte held belong to uploads waiting for room, each for room another holds, so that none could go on, the last of them to ask is refused with a `FilesError`, and its upload fails and gives its room back, rather than the budget going beyond its limit. A whole file the API asks for in one request, without a known size, holds the whole budget while it is read and fails the upload when its source is larger than half of it (give its `size` instead). An upload releases everything it holds, its file admission included, however it settles. `maxBufferBytes` covers uploads only; downloads are bounded as [Downloads](#downloads) says.
-
-## Progress, pause and resume
-
-```javascript
-const control = new Files.TransferControl();
-const onProgress = ({ bytesTransferred, totalBytes, bytesPerSecond, state }) => render(bytesTransferred, totalBytes, bytesPerSecond, state);
-const upload = File.upload('local/big.iso', 'images/big.iso', {}, { control, onProgress });
-control.pause();  // no new part is sent or read; parts already on the wire finish
-control.resume(); // goes on where it stopped, with the same ref and the parts already stored
-await upload;
-```
-
-`onProgress` receives `{ direction, bytesTransferred, bytesSent, totalBytes, bytesPerSecond, elapsedMs, finalizing, finalizationProgress, state }` as the transfer starts, at most every 100 ms as bytes count, once for each pending answer while Files.com finalizes an upload, and once as it ends. `finalizing` is `true` from an upload's first pending answer until its outcome, and `finalizationProgress` is the percentage, 0 to 100, the latest answer gave, or `null` when it gave none; the bytes stay as they were. A pending answer at 100 is still pending: only the File completes the upload. The last report, and every download's, has `finalizing: false` and `finalizationProgress: null`. `bytesTransferred` counts each byte once, when storage has accepted its part or the download's destination has it; `bytesSent` also counts parts sent again and download bytes received but not delivered. `elapsedMs` and `bytesPerSecond` use a monotonic clock and leave out the time paused. An error `onProgress` throws while the transfer runs fails it; one from the last report is ignored.
-
-A `Files.TransferControl` pauses and resumes every transfer given it as `options.control`. Paused, a transfer sends no new request and reads no further; a request waiting for admission gives back its permit and waits, and one whose URL was being given again, or whose callbacks were running, is not sent once they find it paused. A download's request through a configured `fetch`, and each redirect of it, is checked again as it is handed to the `fetch`, once its callbacks, such as its logging and the agent's choice for its URL, have run: paused then, it waits until resumed, within its attempt's `timeoutSecs` budget, and stopped, it is not sent. A download delivers nothing more while paused, not even a chunk that arrived as it was paused: that chunk waits, and is delivered once resumed. It keeps every part stored, byte written and its upload's `ref`. Pausing is not cancelling: only the transfer's `signal` cancels it. A paused download's responses are left unread, so a long pause can make storage or a `timeoutSecs` budget end them; the download then asks again for the bytes it has not had.
-
-## Signed URL expiration in browsers
-
-The standalone helpers read Files.com, Amazon S3, Google Cloud Storage and Azure signed URL expiration without importing the SDK client or Node download code:
-
-```javascript
-import { getUrlExpiration, isUrlExpired } from 'files.com/lib/utils/urlExpiration'
-
-const expiresAt = getUrlExpiration(downloadUri) // epoch milliseconds, or null if unknown
-if (isUrlExpired(downloadUri)) {
-  // Request a fresh URL through the API and the current viewing context.
-}
-```
-
-Both helpers accept an optional second argument: an ISO date-time expiration supplied by the API. They use the earlier known expiration. Expiration at the current time counts as expired. They use the local clock, do not modify the signed URL, and do not validate its signature or renew it. Unknown or malformed expiration information returns `null` from `getUrlExpiration` and `false` from `isUrlExpired`; that does not prove a URL is valid or never expires.
-
-An application can keep SDK 1.x and install 2.x under an npm alias, then import just this module:
-
-```sh
-npm install files-sdk-v2@npm:files.com@^2
-```
-
-```javascript
-import { getUrlExpiration, isUrlExpired } from 'files-sdk-v2/lib/utils/urlExpiration'
-```
-
-A URL can also stop working before its known expiration, or before this computer's clock reaches it. `isUrlExpiredResponse(status, body)`, from the same module, tells whether a failed storage response says its signed URL has expired: a 400 or 403 whose whole body, of at most 4096 bytes, is a Files.com JSON error whose top-level `type` is `download_request_expired` or `upload_request_expired`, or whose first 4096 bytes, not starting as JSON, have S3's "Request has expired", the XML Code `ExpiredToken` or Azure's "Signature not valid in the specified time frame" (in any case). A body that starts as JSON is judged only whole, by that type, never by a marker inside it; a longer or malformed one is not expiry. Any other status or body, a plain `AccessDenied` 403, `SignatureDoesNotMatch` or a login page included, is not. It takes a body your code has already read, as a string, an `ArrayBuffer` or a view of one such as a `Uint8Array`, and examines only its first `URL_EXPIRED_RESPONSE_BYTES` (4096) bytes, so a caller reading a refused body from a stream need read no more than one byte more than that, which tells it whether it has the whole body:
-
-```javascript
-import { isUrlExpiredResponse } from 'files.com/lib/utils/urlExpiration'
-
-// status and errorBody: a refused response's status and the bytes of its body already read, at most 4097 of them.
-if (isUrlExpiredResponse(status, errorBody)) {
-  // Request a fresh URL through the API and the current viewing context.
-}
-```
-
-It neither sends requests nor renews URLs. The SDK's own uploads and downloads use it, and the URL helpers, as described under [Retries](#retries-timeouts-and-the-http-client) and [Downloads](#downloads).
-
-A native video element makes its own requests, so the player still owns obtaining replacement URLs, preserving playback position and bounding renewal attempts. A media error does not give the failed response's body, so `isUrlExpiredResponse` cannot judge it. These helpers do not turn on the SDK's Node download renewal for a video element.
-
-## Downloads
-
-`file.downloadToFile(path, options)`, `file.downloadToStream(writable, options)` and `file.downloadToString(options)` take `{ signal, onProgress, control, job, maxConcurrency }`. A download's `maxConcurrency` (32 by default) bounds all its storage requests at once, its first response included; the job's, or the process's, request limit bounds them too.
-
-- **Whole response first.** The download asks for the whole file. A response other than 200 fails it with an error whose `status` is that status, none of its body written, unless a retry may answer it (a 429, 503 or other server error). A response from the Files.com web app, with an `X-Files-Frontend-App` header, is refused with a `FilesError` before any of its body reaches the file, stream or string, and so is any range response that has one.
-- **Resuming.** When the response declares the file's size, a strong `ETag` and no content coding, a download that breaks asks for the rest of that same version with `Range` and `If-Match`, from the first byte not yet delivered, and accepts only exactly that range: a stream never gets a byte twice. A response of another version starts over from the first byte a file or string, which the SDK can reset, and fails a stream that already has bytes. Without such a response, only a file or a string downloads again from the first byte, and a stream that has had bytes fails.
-- **Expired URLs.** A URL known to have expired by its own signature is never sent: not first, and not once a request's callbacks, its log and agent choice, have run, which all run before the last check of its stop, pause and expiry, with nothing between that check and the request. A File with a `path` gets it again from its own context, as its `download()` does: the File's options, client, credentials and workspace, with the download's `signal`, and each request goes through the agent chosen for the URL it is actually sent to. A split's range whose URL was being given again when the split ended is not sent; a renewal nothing waits for any more is stopped, and the download settles, or gets its URL again, only once that renewal's call has settled. Getting it again for a request that sent nothing is not a retry, even with `maxNetworkRetries: 0`, but stops after two renewals without a byte delivered; a redirect to an expired URL, after a request was sent, counts as a retry. A File made from a URL alone fails with the expired-URL `FilesError`. A 400 or 403 that says the URL has expired (see `isUrlExpiredResponse`), whatever the URL's own expiry or this machine's clock say, is answered as a redirect to an expired URL is, for a File that can get its URL again: at most the first 4097 bytes of its body are read (4096, and one more to tell whether that is all of it), never written or logged, and it counts as a retry, a range's included, read on a download thread or not; requests that find the URL so at once share one renewal, which may give the same URL, then used unless it has expired by its own signature, within the same two renewals without a byte delivered, past which the download fails with the expired-URL `FilesError`; once its retries are spent, it fails with that answer's status. Any other refusal, such as a 403 for a URL not known to have expired, is not renewed.
-- **Ranges to disk.** A file of at least 16 MiB downloaded to disk through Node's own `https.Agent` with no `maxSockets` or `maxTotalSockets` limit, as https's global agent is by default, can come in 8 MiB ranges at once: a request for the second range probes the split while the first response waits unread, and only when it answers 206 Partial Content with exactly that range of the same version within two seconds, intact, is the download split. The probe is sent only when the download's `maxConcurrency`, its first response counted, leaves room for it, so a download allowed one request is never split. The first response then gives the first range and is stopped, the probe gives the second, and each other range is asked for once the controller admits it and a request permit, the job's or process's and the download's own, is free. A range that breaks is asked for again from its first byte not yet written. Otherwise the first response gives the whole file. With any other agent, or through a configured `fetch`, the file comes one response at a time. Every request goes to storage through the download's agent with only its download preconditions and a range's `Range`, never the client's credentials or headers. Through https's global agent as Node gives it, with no `highWaterMark`, `readableHighWaterMark` or `writableHighWaterMark` in its options, these requests ask any socket the agent creates for them for a `highWaterMark` of 4 MiB, without changing the agent: a backpressure threshold for that socket's buffering, not a maximum. A socket the agent already holds, or one of another agent, keeps its own.
-- **Destinations.** A file is opened, and so emptied, only once the download's file has been admitted (`maxConcurrentFiles`), before anything is asked for: a download waiting for its admission, or cancelled before it is opened, even right after the call or as its admission is granted, leaves the file as it was. It is replaced, written in batches of 1 MiB at each byte's own position, and closed before the promise settles and before its admission is given back; it is not flushed to storage. A stream is written as fast as it takes the bytes, waiting for it to drain when it asks to, a wait the download's `signal` ends, ended once they all are and closed if it has `close()`; a failed download closes or destroys it. Only the stream's finish after the download has ended it completes the download: a stream another ends before then takes no more bytes, and the download fails with the first failure that follows, such as the stream's own close or the refusal of the next byte; such a stream completes it only when it had every byte already and has neither closed nor failed. An error the stream's `end()` throws fails the download with that error. A download that fails, or is cancelled, stops every request it has under way, one still waiting for its response included, and the promise settles once every request has closed and every renewal of its URL has settled, with its first failure, even when that came while the last bytes were being written.
-- **Memory.** `maxBufferBytes` does not apply to downloads, no download option sets a byte limit, and the SDK states no fixed number of bytes a download may hold, as much of it is the transport's. What it does bound is how many responses it holds bytes for: each request keeps its permits, the job's or process's request limit (`maxConcurrency`, 32 per direction by default) and the download's own, from being sent until it has closed and every byte read from it has been written to the destination, a file's final batch included, or given up. So no more responses than that limit have bytes the SDK holds for them at once, however many files are under way. For each such response:
-  - **The SDK's own staging** for a file is less than 1 MiB of earlier chunks, held to be written together, besides the latest chunk, kept as the transport gave it, not copied: its size, and the memory behind a chunk that is part of a larger buffer, are the transport's. A chunk that arrives while paused is held, alone, until resumed.
-  - **The transport's own buffering**, the response's and its socket's, or a configured `fetch`'s body and its conversion to a Node.js stream, is as large as that transport lets it be. A `highWaterMark`, the SDK's 4 MiB for sockets of https's global agent included, is a threshold at which it stops reading ahead, not a maximum.
-  - **A stream destination** is given no more once its `write()` returns `false` until it drains or the download stops; what it holds is its own, and its `highWaterMark` is a threshold too, which the latest chunk may pass.
-  - **Retries.** What the SDK staged from a response is written, or given up, before that response's permits are given back, and so before a retry's request can take them; nothing of it waits for the retry. What the destination already has stays: bytes written to a file or stream, and a string's chunks, which a restart from the first byte empties.
-  - **A string download** holds the whole file, which is what it returns: a copy of each chunk as it comes, then, at the end, one buffer of them all and the string decoded from it, together about twice the file's size beside the string.
-
-## Folder uploads and downloads
-
-`File.uploadDirectory()` uploads a local folder, with everything in it, to a new Files.com folder, and `File.downloadDirectory()` downloads a Files.com folder, with everything in it, into a new local folder. Both take the source first, and a client offers them too:
-
-```javascript
-const uploaded = await File.uploadDirectory('local/reports', 'reports/2026');
-// { directories: ['empty', 'q1'], files: ['q1/jan.csv', 'summary.csv'], bytes: 4096 }
-const downloaded = await client.files.downloadDirectory('reports/2026', 'copies/2026', { signal });
-```
-
-- **The destination is new.** An upload creates its destination folder, and fails, sending nothing more, when the API refuses it as one that already exists (`processing-failure/destination-exists`); a download makes its local folder without `recursive`, and fails with `EEXIST` when anything is there, or `ENOENT` when its parent is not. Nothing is merged into what is already there, and nothing either one made is deleted after a failure: the folder it made is the call's.
-- **The SDK walks the tree.** An upload reads the whole local tree first, follows no symbolic link and refuses, before sending anything, a symbolic link, a socket, a device or anything else that is neither a folder nor a regular file. It then creates each folder, the empty ones included, and uploads each file with `uploadFile()`. A download describes its folder, lists each folder whole, makes each local folder, the empty ones included, and downloads each file into a new file it opens exclusively (`'wx'`), so that nothing already there, a symbolic link included, is replaced or followed; an entry whose name could not be a local name as it is (empty, `.`, `..`, or with a slash, backslash or NUL) fails it before anything is written for it. Names are kept exactly, `#`, `%`, spaces and other letters included.
-- **One file at a time.** Every file of a call shares `options.job`, or else a `Files.TransferJob` of the call's own, so that what one file teaches its controller carries over to the next, within one set of budgets. An upload's parts still go in parallel as `uploadFile()` sends them. A download's files come through `downloadToStream()`, one response at a time, never in ranges at once as `downloadToFile()` may.
-- **Options.** Request options apply to every API request; the transfer options to each file's own transfer, its `onProgress` reporting that file's progress from its start. `size`, which a folder's files each have of their own, is refused. The first failure ends the call with that failure, and `signal` cancels it with its reason, unchanged.
-- **Limits.** The API has no create-if-absent for files, so a file another writer creates at one of an upload's paths first is replaced; a site that creates missing parent folders creates the destination's parents too; and nothing guards a download's local folders against another process replacing them meanwhile.
-
-The result lists every folder made inside the folder, the empty ones included, and every file transferred, in the order transferred, each by its path relative to the folder, with `/` between its names, and the bytes of those files. An upload takes a folder's files and folders by name, in the order of their UTF-16 code units, each folder's contents before the names after it, and counts each file's bytes as the API reports the file it completed, so that a file changed after the tree was read counts as it was uploaded. A download takes each folder's entries in the order the API lists them, each folder's contents before the entries listed after it, and counts the bytes it wrote. A `signal` already aborted, or aborted while an upload reads its tree, ends the call with its reason before anything more is read or sent. Node.js only.
-
-## Lists, one item at a time
-
-A list method such as `User.list()` requests every page and resolves to all of their items, unless `autoPaginate` is off. A list that pages with a cursor also has an iterator, such as `User.listIterator()` or `Folder.listForIterator()`. It takes the same arguments, gives the items one at a time, and requests a page only when its items are needed:
-
-```javascript
-for await (const user of client.users.listIterator({ per_page: 100 })) {
-  if (user.getUsername() === 'admin') break; // no further page is requested
-}
-```
-
-- Nothing is requested before the first item is asked for. The next page is requested only once every item of the current one has been taken, and only the current page is kept.
-- The params, options and settings are taken when the iterator is created. The params are copied with their plain objects and arrays at every depth, such as a `sort_by` or `filter` map; options such as agents and functions are kept as given. The settings are a client's settings, or, for an iterator such as `User.listIterator()` made without a client, a copy of the global settings as they are then. Changing your objects or the global settings afterwards changes no page. Every page uses those settings and options, and the models keep them as the models of any client call do, including their API key, base URL and workspace; the `signal` is not kept by the models, and changing one model's headers changes no other page.
-- The list method checks the params, exactly as for a list call, when the first item is asked for: params it rejects, such as an array given in their place, make that first `next()` fail before any request.
-- Leaving the loop, or calling `return()`, requests nothing more. Once `options.signal` has aborted, the next `next()` rejects with the signal's reason, unchanged, even for the rest of a page already received, which is then dropped, and no further page is requested; a page request already under way is cancelled, without a retry. The iteration is then over, and later `next()` and `return()` calls report it done. An iteration that has already ended stays done when the signal aborts afterwards.
-- `next()` calls are answered one at a time, in the order made. A failed request, or a page that gives back the cursor it was requested with, ends the iteration with an error.
-
-## Waiting for copies, moves and deletions
-
-A File's `copy()`, `move()` and `beginDelete()` resolve as soon as the API accepts them, as they always have, and the work may go on in the background. They are the File's own methods, made with its client and options, on a File a call returned or one made for a path. To wait for the work, opt in with `waitForCompletion()`, on the `FileAction` they return, or on the raw response of a copy or move helper:
-
-```javascript
-const reports = new File({ path: 'reports/2026' }, { client });
-const copied = await reports.copy({ destination: 'archive/2026' });
-await copied.waitForCompletion(); // resolves once the copy is confirmed complete
-
-const deleting = await new File({ path: 'old-reports' }, { client }).beginDelete({ recursive: true });
-await deleting.waitForCompletion({ timeoutMs: 10 * 60 * 1000, pollIntervalMs: 5000, signal });
-
-const moved = await file.moveToRemoteServer(1, 'backup/report.csv'); // the API's response, as before
-await moved.waitForCompletion();
-```
-
-- An action that reports a valid `file_migration_id` is waited for by polling that File Migration, at once and then every `pollIntervalMs` (1000 by default), while it is `pending` or `processing`, until it is `completed`. `failed` or `cancelled` rejects with a `FilesError` of its `failure_message`, and any other status, the schema's example `complete` included, rejects too: only `completed` is completion. An action that reports no migration has completed only when its own status is exactly `completed`, which resolves at once; any other status, or a `file_migration_id` that is not a valid ID, rejects at once. These `FilesError`s, and a timeout's, are the wait's own: they have `fileAction`, the action as reported, and, once the wait has taken a poll's answer, `fileMigration`, the migration as last taken. Anything else rejects as it came, without them: a poll's own failure, such as an authentication or network error, an invalid option's `InvalidParameterError`, and the signal's reason.
-- Completion confirms the API's action or its migration. After a folder on native storage moves, the paths below it can still be updating, and the API exposes no status for that: check a particular path before relying on it.
-- There is no deadline unless you give `timeoutMs`, which rejects with a `FilesError` once it runs out; each poll keeps the ordinary request budgets and retries. `signal` stops the wait at once, a poll under way, a poll's answer not yet taken, or the wait between polls, and it rejects with the signal's reason, unchanged, falsy values included: a migration found `completed` after the wait was stopped, such as by a logger aborting as that answer is logged, does not resolve it. Neither stops the action itself, which goes on.
-- Every poll is sent in the context of the request that started the action: its site, API key or session, workspace and headers, at the host a lockout region mismatch rerouted it to, if any, whatever the client's or the global settings have become since. That context is kept privately, never in the model's `attributes` or `options`, nor in the response's fields. The wait never uses the signal of the call that started the action, even when the `FileAction` keeps it among the options of the File it came from: the wait takes its own.
-- An ordinary `delete()` still resolves on its 204, with nothing to wait for: use `beginDelete()` when you need to know a deletion has finished.
-
-## Files.com paths as native file handles and directories
-
-`client.fs` offers Node.js's `fs/promises` conventions over a client's Files.com paths, so code written for Node.js's own file handles and directories can work on Files.com by using it instead of `fs.promises`:
-
-```javascript
-const handle = await client.fs.open('reports/daily.csv', 'r+');
-const { bytesRead } = await handle.read(buffer, 0, 64, null); // from the handle's position, as Node.js reads
-await handle.write('total', 0);                                // published to Files.com before it resolves
-await handle.close();
-
-for await (const entry of await client.fs.opendir('reports')) {
-  console.log(entry.parentPath, entry.name, entry.isDirectory());
-}
-```
-
-A file handle has `FileHandle`'s methods, results and lifecycle: positions, encodings, vectors, truncation, streams and `close()`. Each change uploads the whole file and resolves only once that upload has completed, and `open(path, 'w')` creates or empties the file before it resolves. A directory lists its entries a page at a time through the lazy Folder listing, as `Dir` does. The append flags (`'a'` and its kin, `O_APPEND`, and so `appendFile()` of a path with its default flag), exclusive creation, a mode for a file a call creates, owners and times, physical syncs and synchronous calls reject with a `NotImplementedError` before anything is changed; `appendFile()` given a supported non-append flag, such as `'r+'`, follows that flag, and a mode with flags that do not create the file is ignored, as Node.js ignores it. Node.js only. See [docs/Filesystem.md](docs/Filesystem.md) for every method and what each guarantees.
-
-## Lockout region mismatch
-
-A site pinned to a region or cipher can answer a request that reached it through another edge with a lockout region mismatch: the typed `not-authenticated/lockout-region-mismatch` 403 error, or the legacy plain-text 403, with or without a `Content-Type`, that begins `You have connected to a URL` and names the host in its `X-Files-Host` header. The SDK then sends the same request again, with its method, path, query, body, headers and credentials, to the host the mismatch names: the error's `data.host`, or else its `X-Files-Host` header.
-
-- Only the API's own answer counts: a mismatch from the origin the request was sent to, after any redirects within that origin. Another 403, a mismatch received after a redirect to another origin, even one that later led back to the original origin without the credentials, and requests outside the API, such as an upload's parts, are never sent elsewhere.
-- By default, the request is sent again only to an HTTPS Files.com host: `files.com` or one of its subdomains, on the default port. To trust a custom domain, set `trustRegionHost` to a function that receives the HTTPS origin the mismatch names and the origin the request was sent to, and returns `true` to trust it; it is not asked about Files.com hosts or about a host that is not HTTPS, which is never trusted. To handle mismatches yourself, set `followRegionMismatch: false`. Both are settings of a client, or of `Files.configureNetwork()`.
-- Sending the request again counts as a retry: it shares `maxNetworkRetries` with the retries after network failures, so with `maxNetworkRetries: 0` no mismatch is followed, and it has a timeout budget of its own. Once the call's `signal` has aborted, nothing is sent again and the call rejects with the signal's reason. A body that cannot be read again, such as an attachment stream already read, is not sent again either.
-- A list keeps, for every page, the context its first request was sent with: its site, headers, API key or session and workspace, whatever the client or global settings become in the meantime, even while that request is being prepared or logged. A mismatch, whichever page it answers, moves only the list's site, to the named host, for that page and every later one. A list's pages, and an iterator's, therefore all come in one context, and no cursor goes anywhere but the list's own site or the host a mismatch named. A new call uses the settings as they are when it is made.
-- A request sent to its client's site with the client's own API key or session, in the client's own workspace, moves that client to the named host, and one sent with the global ones moves the global settings, as long as those settings still have that site, that credential and that workspace when the mismatch arrives: their later requests go there at once, and `getBaseUrl()` returns it. Any other request moves only its own operation: a call given an API key, session or `workspaceId` of its own, one that sends no credential, such as creating a session, and one whose settings were changed while it was under way. No other client changes.
-- A mismatch that is not followed fails the call with its error, whose `regionMismatch` describes it: `host`, as the API named it, or `null`; `origin`, the HTTPS origin made of it, or `null`; `from`, the origin the request was sent to; `approved`, whether that host is trusted; and `reason`, which is `'disabled'`, `'untrusted-host'`, `'no-host'`, `'same-host'`, `'retry-budget'` or `'body-not-replayable'`. An integration that handles mismatches itself can save an approved `origin` in its own settings and use it as its `baseUrl` from then on, so that later requests avoid the mismatch.
-
-```javascript
-const client = new FilesClient({
-  apiKey: 'YOUR_API_KEY',
-  baseUrl: 'https://files.example.com',
-  trustRegionHost: origin => origin === 'https://files-eu.example.com',
-});
-```
-
-## Attachments
-
-Some API parameters take a file, such as `attachment_file` when creating a behavior. Pass the file as an `Attachment`. The SDK sends it inside the request's JSON body as a file object with `encoded_content` and, when given, `filename` and `type`, alongside the request's other parameters, which are sent unchanged.
-
-```javascript
-import { readFile } from 'node:fs/promises';
-import Attachment from 'files.com/lib/Attachment.js';
-import Behavior from 'files.com/lib/models/Behavior.js';
-
-const behavior = await Behavior.create({
-  path: 'invoices',
-  behavior: 'watermark',
-  value: { gravity: 'SouthEast', max_height_or_width: 20, transparency: 25 },
-  attachment_file: new Attachment(await readFile('watermark.png'), { filename: 'watermark.png', type: 'image/png' }),
-});
-```
-
-`new Attachment(source, { filename, type, maxBytes })` accepts a `Buffer` or other `Uint8Array`, or a Node.js `Readable` stream of bytes, such as one from `fs.createReadStream`. A string is never treated as a file path. `filename` and `type` are sent exactly as given.
-
-- **Limits:** `maxBytes` limits each attachment and defaults to 64 MiB (`Attachment.DEFAULT_MAX_BYTES`), so a request sends at most the sum of its attachments' limits. A `Buffer` over its limit is refused when the `Attachment` is created. A stream is refused as soon as the bytes it has ready would pass its limit; those bytes are not read. The file is read and encoded at most 48 KiB at a time and is never held as one Base64 string, so encoding itself needs well under 1 MiB of memory. That figure does not include your source and its buffers, or the JSON of the request's other parameters.
-- **Ownership:** The source still belongs to you. The SDK does not copy a `Buffer` or `Uint8Array`, so leave its bytes unchanged until the request finishes. A stream is read from its current position, only while its request is sending it, and only bytes the stream already has ready; the SDK never leaves a read waiting. When the request ends, by a response, an error or a timeout, the SDK stops reading at once, so every later chunk stays in the stream for you. The SDK never closes, rewinds or destroys a stream. Bytes it read before a request failed are not put back.
-- **One request at a time:** A stream belongs to a single request from the moment the request is made until it ends. Another request with the same stream throws an `InvalidParameterError` before anything is sent. Once any of a stream has been read, its `Attachment` cannot be sent again; a stream that was never read can be sent by a later request.
-- **Retries:** A request whose attachments are all `Buffer` or `Uint8Array` sources is retried after a network error like any other request, with the same bytes. A stream can be read only once, so after a request has read any of it, a network error is not retried and the request fails with that error. To try again, create a new stream and `Attachment`.
-- **Early answers:** If the server answers before the whole body is sent, the SDK stops sending at once and leaves the rest of the stream unread. It reads the whole answer and returns it, then closes that request's connection itself, so a half-sent request is never left open or reused, even with a keep-alive agent.
-- **Errors:** An invalid source, filename, type or limit throws an `InvalidParameterError` before anything is read. A stream that fails, or passes its limit, while the request is being sent ends the request with a `FilesError` carrying the stream's error message.
-- **Transfer:** A body whose attachments are all `Buffer` or `Uint8Array` sources is sent with its exact `Content-Length`; a body with a stream is sent with chunked transfer encoding. As with other streamed request bodies, a redirect other than 303 See Other is not followed.
-
-Attachments require Node.js 22 or later and its `Readable` streams; they are not supported in browsers.
-
 ## Introduction
 
 For integration choices and credential scope, start with [SDKs & APIs](https://www.files.com/docs/clients-and-protocols/sdks-and-apis). [Scripts, APIs & Application Workflows](https://www.files.com/docs/automated-workflows/scripts-apis-and-application-workflows) explains how to coordinate Files.com operations with the work your application owns.
 
-The Files.com JavaScript SDK provides convenient access to all aspects of Files.com from applications written in JavaScript.
+The Files.com JavaScript SDK gives your application access to file and folder operations as well as administrative tasks, such as adding or removing users, onboarding partners and retrieving information about Automations.
 
-This includes directly working with files and folders as well as performing management tasks such as adding/removing users, onboarding counterparties, retrieving information about automations and more.
-
-The JavaScript SDK uses the Files.com RESTful APIs via the HTTPS protocol (port 443) to securely communicate and transfer files so no firewall changes should be required in order to allow connectivity to Files.com.
+The SDK uses HTTPS on port 443 for API requests and file transfers, so you usually do not need to open additional firewall ports. Your network must allow outbound HTTPS connections to Files.com and the storage hosts used for transfers.
 
 ### JavaScript is a Core Focus at Files.com
 
-This SDK is used internally by several Files.com integrations that we maintain, and we work hard to ensure that it is always up to date and performant.
-
-It is also a very popular choice for Files.com customers looking to integrate with Files.com.
+Several Files.com integrations use this SDK directly. We continue to develop and maintain it for those integrations and for the customer applications that depend on it.
 
 ### Installation
 
@@ -384,9 +46,7 @@ import Files from "files.com/lib/Files.js";
 
 ##### `require()` vs. `import`
 
-The examples provided in the documentation here use the newer ES6 `import` syntax. To
-instead use the older CommonJS module syntax with `require()`, ensure that `.default`
-is included. For example:
+The examples use ES6 `import` syntax. If your application uses CommonJS `require()` instead, include `.default` when importing the SDK, as shown below:
 
 ```js
 const Files = require("files.com/lib/Files.js").default;
@@ -449,17 +109,11 @@ Don't forget to replace the placeholder, `YOUR_API_KEY`, with your actual API ke
 
 Create a session with the username and password of an active user. The session uses that user's permissions, including any delegated administrative access. [Workspaces](https://developers.files.com/javascript/overview/workspaces) describes account scope and administrative access.
 
-Sessions use the exact same session timeout settings as web interface sessions. When a
-session times out, simply create a new session and resume where you left off. This process is not
-automatically handled by our SDKs because we do not want to store password information in memory without
-your explicit consent.
+Sessions use the same timeout settings as sessions in the web interface. When a session expires, create a new one and use it to authenticate subsequent SDK calls. The SDK does not renew sessions automatically because doing so would require keeping your password in memory without your explicit consent.
 
 #### Logging In
 
-To create a session, the `create` method is called on the `Session` object with the user's username and
-password.
-
-This returns a session object that can be used to authenticate SDK method calls.
+To create a session, call `Session.create()` with the user's username and password. The returned session object can be used to authenticate subsequent SDK calls.
 
 ```javascript title="Example Request"
 import Session from 'files.com/lib/models/Session.js';
@@ -480,7 +134,7 @@ try {
 
 #### Using a Session
 
-Once a session has been created, you can store the session globally, use the session per object, or use the session per request to authenticate SDK operations.
+Once you have created a session, you can configure it globally or use it to authenticate a particular object or request.
 
 ```javascript title="Example Request"
 import Files from 'files.com/lib/Files.js';
@@ -513,7 +167,7 @@ precedence over the globally configured API key.
 
 #### Logging Out
 
-User sessions can be ended calling the `destroy` method on the `session` object.
+To end the session used to authenticate a request, call `Session.destroy()`.
 
 ```javascript title="Example Request"
 import Session from 'files.com/lib/models/Session.js';
@@ -534,16 +188,15 @@ try {
 
 ## Configuration
 
-Global configuration is performed by calling methods on the `Files` object.
+You can configure the SDK globally by calling methods on the `Files` object, or create a `FilesClient` with its own settings when calls need independent configurations.
 
 ### Configuration Options
 
 #### Base URL
 
-Set this to the full https:// URL of your Files.com subdomain (e.g. `https://MY-SUBDOMAIN.files.com`).
-This is not required in most cases, but one benefit of setting it is that it ensures that authentication failures will be logged to your site's API logs.  Without setting this, we won't know which site to associate the authentication failure with, and it won't be logged to your site's API logs.
-This is always required if your site is configured to disable global acceleration.
-This can also be set to use a mock server in development or CI.
+Setting a base URL is optional for most sites. Use your site's full HTTPS address, such as `https://MY-SUBDOMAIN.files.com`, to identify the site even when authentication fails. This allows those failures to appear in your site's API logs. Without a site-specific URL, Files.com cannot associate an authentication failure with your site or record it in those logs.
+
+You must set a site-specific base URL if your site has global acceleration disabled. You can also point the SDK at a mock server for development or CI.
 
 ```javascript title="Example setting"
 import Files from 'files.com/lib/Files.js';
@@ -630,15 +283,11 @@ To sort the returned data, pass in the ```sort_by``` method argument.
 Each resource supports a unique set of valid sort fields and can only be sorted by one field at a
 time.
 
-The argument value is a Javascript object that has a property of the resource field name sort on and
-a value of either ```"asc"``` or ```"desc"``` to specify the sort order.
+Use a JavaScript object with the field name as its key and `"asc"` or `"desc"` as its value.
 
-#### Special note about the List Folder Endpoint
+#### Folder Listing Order
 
-For historical reasons, and to maintain compatibility
-with a variety of other cloud-based MFT and EFSS services, Folders will always be listed before Files
-when listing a Folder.  This applies regardless of the sorting parameters you provide.  These *will* be
-used, after the initial sort application of Folders before Files.
+Folder listings always place folders before files, regardless of the requested sort order. The sort parameters apply within each group. This preserves compatibility with the folder-first order used by other file-transfer and file-sharing services.
 
 ```javascript title="Sort Example"
 import User from 'files.com/lib/models/User.js';
@@ -673,8 +322,7 @@ single field.
 Each resource supports a unique set of valid filter fields, filter combinations, and combinations of
 filters and sort fields.
 
-The passed in argument value is a Javascript object that has a property of the resource field name
-to filter on and a passed in value to use in the filter comparison.
+Use a JavaScript object with the field name as its key and the comparison value as its value.
 
 #### Filter Types
 
@@ -956,20 +604,9 @@ Files.setLanguage('es');
 
 ## Errors
 
-The Files.com JavaScript SDK will return errors by raising exceptions. There are many exception classes defined in the Files SDK that correspond
-to specific errors.
+The JavaScript SDK throws exceptions when an operation fails. SDK exceptions originate within the SDK, such as parameter validation or connection failures. API exceptions represent errors returned by the Files.com API and are grouped by error type. The exception class identifies the kind of failure, and its `message` property provides further details.
 
-The raised exceptions come from two categories:
-
-1.  SDK Exceptions - errors that originate within the SDK
-2.  API Exceptions - errors that occur due to the response from the Files.com API.  These errors are grouped into common error types.
-
-There are several types of exceptions within each category.  Exception classes indicate different types of errors and are named in a
-fashion that describe the general premise of the originating error.  More details can be found in the exception object message using the
-`message` attribute.
-
-Use standard Javascript exception handling to detect and deal with errors.  It is generally recommended to catch specific errors first, then
-catch the general `FilesError` exception as a catch-all.
+Use standard JavaScript exception handling to respond to these errors. Handle the specific exception classes that need their own response first. You can then catch `FilesError` to handle any remaining SDK or API exceptions.
 
 ```javascript title="Example Error Handling"
 import Session from 'files.com/lib/models/Session.js';
@@ -1010,12 +647,11 @@ Error
 | `EmptyPropertyError`| Missing a required property |
 | `InvalidParameterError`| A passed in parameter is invalid |
 | `MissingParameterError`| A method parameter is missing |
-| `NotImplementedError`| The called method has not be implemented by the SDK |
+| `NotImplementedError`| The called method has not been implemented by the SDK |
 
 #### API Errors
 
-API errors are errors returned by the Files.com API.  Each exception class inherits from an error group base class.
-The error group base class indicates a particular type of error.
+Each API exception class inherits from a base class for its error group. This lets you catch a specific error or handle the broader category through the group's base class.
 
 ```javascript title="Example API Exception Class Inheritance Structure"
 import * as FilesErrors from 'files.com/lib/Errors.js'
@@ -1245,10 +881,7 @@ Error
 
 ## Pagination
 
-Certain API operations return lists of objects. When the number of objects in the list is large,
-the API will paginate the results.
-
-The Files.com JavaScript SDK automatically paginates through lists of objects by default.
+Some API operations divide large lists of results into pages. By default, the JavaScript SDK fetches every page and returns the combined results in one array. You can set `autoPaginate` to `false` to fetch only the first page, or use an iterator such as `User.listIterator()` to fetch cursor-based results as you need them.
 
 ```javascript title="Example Request" hasDataFormatSelector
 import Files from 'files.com';
@@ -1563,7 +1196,673 @@ const file = await File.uploadData('reports/today.csv', Buffer.from('a,b\n'), { 
 await file.downloadToStream(createWriteStream('today.csv'));
 ```
 
-### Modification dates during downloads
+## Application Logger
+
+The SDK writes its log messages to the console by default. To send them to your application's logger instead, pass any object with `error`, `warn`, `info` and `debug` methods to `Files.setLogger`. Each message goes to the method for its level, with the SDK's original values and no `[level]:` prefix. The SDK log level still decides which messages are sent, so debug messages are only sent after you select `LogLevel.DEBUG`.
+
+```javascript
+import Files from 'files.com/lib/Files.js';
+import { LogLevel } from 'files.com/lib/Logger.js';
+
+Files.setLogger(applicationLogger);
+Files.setLogLevel(LogLevel.DEBUG);
+
+// Send SDK log messages to the console again.
+Files.setLogger(null);
+```
+
+`Files.setLogger` throws a `ConfigurationError` if the object is missing any of those methods. The logger is a single global setting for the SDK.
+
+### Debug Output
+
+`LogLevel.DEBUG` logs every request and response, including retries and requests to storage. Request entries contain the method, URL, options, headers and body. Response entries contain the status, headers and JSON or text body.
+
+File downloads log every response's status and headers, including refused or unused range responses. As each body chunk is read, the log includes its file bytes with a label such as `Response Data (bytes 0-65535): `.
+
+Stream bodies are logged by the reader consuming them. The SDK does not open a second reader, read ahead, copy chunks or retain them for logging. Below DEBUG, it performs no per-chunk logging work.
+
+- A response stream returned unread by `Api.sendRequest()` logs `Response Data: ` chunks as you read it.
+- A request stream logs `Request Data: ` chunks as the HTTP client reads it. Byte streams retain BYOB-reader support, and their locks are released on completion, failure or cancellation.
+- A body discarded before a retry or drained during cleanup is logged as it is drained.
+- An unread body from a refused response is logged as text, up to 64 KiB, before the call fails with the response's error.
+
+Debug output is unredacted. It includes API keys, session IDs, signed URLs and file contents. Enable it only where that exposure is acceptable.
+
+`debugResponseHeaders` remains supported for compatibility; DEBUG already includes response headers. `debugRequest` adds a `Request Options:` entry containing parameter names only.
+
+## Clients
+
+`Files.setApiKey()` and the other `Files` methods configure the SDK globally, and static model methods such as `User.list()` use those global settings. To work with more than one API key, site or workspace at a time, create a client with settings of its own, with `new FilesClient(config)` or `Files.createClient(config)`, which makes the same client:
+
+```javascript
+import FilesClient from 'files.com/lib/FilesClient.js';
+
+const client = new FilesClient({
+  apiKey: 'YOUR_API_KEY',
+  baseUrl: 'https://MY-SUBDOMAIN.files.com',
+  workspaceId: 0,
+  logger: console, // optional: any object with error, warn, info and debug methods
+});
+
+const [user] = await client.users.list({ per_page: 1 });
+user.setName('New Name');
+await user.save(); // sent with the client's settings
+```
+
+Use the `headers` option for integration metadata. Do not put API keys, passwords, or other credentials in it. Use the SDK's API key or session settings for Files.com authentication.
+
+### Configuration and Request Options
+
+A client copies its configuration and headers, starting from SDK defaults rather than global settings. Later changes to your configuration object or the global settings do not affect it. A client without credentials does not use global credentials.
+
+Both `new FilesClient(config)` and `Files.createClient(config)` throw `ConfigurationError` for an unknown setting. If you supply a logger, it must provide all four methods: `error`, `warn`, `info` and `debug`.
+
+Resources such as `client.users` and `client.apiKeys` expose the models' static methods with the same arguments. Per-call options, such as `client.users.list({}, { workspaceId: null })`, override the client for that call without changing other calls.
+
+Returned models retain their client and a copy of the options captured at the start of the call. Their methods, including `save()`, use that API key, Workspace and headers. Later changes to your options object do not affect them. The call's `signal` is not retained; it cancels that call alone.
+
+### Agents and Logging
+
+For each request or redirect, the SDK first tries the per-call agent options in this order: `getAgentForUrl`, `agent`, `httpsAgent`, then `httpAgent`. If none supplies an agent, it tries the client's `getAgentForUrl` callback and then its `agent` setting. Agents and callbacks are used by reference, and `getAgentForUrl` must return synchronously.
+
+Each client has its own `logLevel`, `logger`, `debugRequest` and `debugResponseHeaders` settings. These start with the defaults of a fresh SDK: `LogLevel.INFO`, the console, `false` and `false`. Global calls to `Files.setLogLevel()`, `Files.setLogger()` and `Files.configureDebugging()` affect requests made without a client. `Logger.pause()` also pauses messages from every client.
+
+### File Operations
+
+`client.files` provides File's static methods and its upload, copy and move helpers, including `client.files.uploadData()` and `client.files.copyToRemoteServer()`. Their API requests use the client's settings, and returned File objects retain that client for subsequent methods and downloads.
+
+Options passed directly to a File's `copyTo()` or `moveTo()` replace that File's options. The File's client still applies unless those options specify another client.
+
+Upload parts use the agent selected by the call or client, the client's `fetch`, the call's `signal` and `timeoutSecs`, and the client's retry, timeout and log settings. Downloads use the selected agent and client log settings. Their `fetch` comes from the File's options or the client; see [Retries, Timeouts and the HTTP Client](#retries-timeouts-and-the-http-client). Transfers without a client use global settings and agent selection.
+
+## Retries, Timeouts and the HTTP Client
+
+Requests retry temporary failures up to `maxNetworkRetries`, which defaults to 3. This applies to every HTTP method after a network failure, a timeout before a response arrives, HTTP 429, or a server error other than 501. A browser's opaque network error is treated as a network failure. Each retry is logged at INFO with its reason, delay and number.
+
+The SDK does not retry an aborted call, a certificate verification failure, an unusable URL or redirect `Location`, or a redirect-limit failure. It also cannot retry a body that has already been consumed, such as a stream.
+
+### API Retry Delays
+
+API retries start at `minNetworkRetryDelay` (0.1 seconds) and double up to `maxNetworkRetryDelay` (1.5 seconds). The default three retries wait 100, 200 and 400 ms.
+
+### Storage Retries
+
+Uploads and downloads manage retries of their own storage requests, so an HTTP retry loop does not run inside the transfer's retry loop. After HTTP 429 or 503, the transfer waits for the duration specified by `Retry-After`, whether expressed as seconds or a date, and admits no new requests during that delay. Without that header, it retries immediately rather than spending more of the signed URL's lifetime waiting. Other temporary failures wait 100 ms.
+
+If a required delay exceeds the platform's timer limit (about 24.8 days), the SDK does not shorten it or retry the request. The request fails with its last response or error.
+
+Only a failed upload part is resent, with the same number and bytes. Its grant must allow parallel parts and must not set `retry_parts: false`, even for a serial upload. A renewed grant that withdraws retry permission fails the upload. Each part and download range has its own retry count; delivering more download bytes restores that count.
+
+An accepted upload part is never resent because its response body failed. The part keeps its concurrency slot until that body ends, the attempt times out or the call is aborted.
+
+### Upload Completion and Unknown Outcomes
+
+The request that completes an upload is retried only after HTTP 429 or a failure to reach the API at all. After a server error, broken connection or timeout, Files.com may already have completed the upload, so the SDK rejects without resending completion. The same uncertainty applies to any failure or 429 received after an API redirect. Check the destination before uploading again in those cases.
+
+After Files.com reports that it is finalizing an upload, outcome checks can retry normally: they do not finalize the upload again. Exhausting those retries still leaves the outcome unknown. See [Uploads](#uploads).
+
+### Expired Storage URLs
+
+The SDK does not send a URL it knows has expired. It checks before the initial send, after retry delays and request callbacks such as logging and agent selection, and before following redirects. These checks use the local clock and either the part's `expires` value or the signed URL fields: `X-Amz-Date` with `X-Amz-Expires`, `X-Files-Date` with `X-Files-Expires`, `X-Goog-Date` with `X-Goog-Expires`, or Azure's `se`.
+
+If an upload part's URL expires before sending, the SDK requests a fresh grant and calls `determinePartUploadUri` again before sending the same bytes to the replacement URL. This permits at most one renewal before the initial send and one before each retry. If the replacement URL has already expired, the part fails without being sent.
+
+A redirect to an expired URL is not followed. The original part request may already have stored data, so resending it requires retry permission and consumes a retry. Without permission, the upload fails with the expired-URL `FilesError`.
+
+A storage response identified by `isUrlExpiredResponse` follows the same renewal rules, regardless of the URL's expiration or the local clock. Without a permitted retry, the upload fails with that response's status. Other refusals, including ordinary `AccessDenied` or `SignatureDoesNotMatch` responses, do not renew URLs.
+
+A File's download renews its URL through that File's request context, as described under [Downloads](#downloads). A direct call to `Api.sendFilePart()` has no such context and fails without sending an expired URL.
+
+### Attempt Timeouts
+
+`networkTimeout` defaults to 110 seconds for each attempt, covering the connection, response headers and reading the body to its end. That default leaves room for 30 seconds to connect and 80 to read within one shared budget. You can set `timeoutSecs` to change the budget for one call, or use 0 or less to disable the limit. Each retry gets a fresh budget, and delays between attempts count toward neither attempt. There is no deadline for the call as a whole.
+
+A body returned unread by `Api.sendRequest()` or `Api.sendFilePart()` is a Node.js stream or a WHATWG `ReadableStream`, depending on the HTTP client. The SDK reads that body only as you consume it. The attempt's timeout and the call's `signal` continue to apply until the body ends, fails, or is cancelled or destroyed. A timeout after the call has returned the stream fails that stream with a "Request timed out" `FilesError`.
+
+When the signal aborts, a WHATWG stream fails with the signal's original reason and cancels its source with that reason. A Node.js stream also fails with the original reason when it is truthy. Because a Node.js stream cannot fail with `null`, `false`, `0`, `NaN` or `''`, those reasons instead produce an `Error` named `AbortError`, with the original reason as its `cause`, following Node.js `addAbortSignal()` behavior.
+
+A WHATWG source failure remains the stream's error even if it occurs before your first read; a later abort does not replace it. Byte streams retain BYOB support and are read through a BYOB reader.
+
+For a response with no content, including 204, 205 and `Content-Length: 0`, the SDK still returns the empty body unread. Once the call has resolved, neither the timeout nor the signal applies to that body, including for a model's `delete()` call.
+
+Upload parts and each File download request use the same per-attempt budget, through either a configured `fetch` or Node.js `https`. A download uses the File's `timeoutSecs` or its settings' `networkTimeout`; incoming data does not extend it. Timeouts follow the same retry and resumption rules as interrupted responses. Where a download can resume, the next request starts at the first byte not yet delivered. Increase the timeout for large downloads, or set it to 0.
+
+### Custom HTTP Clients
+
+To send requests with an HTTP client of your own, such as one for a corporate proxy, a custom TLS stack or instrumentation, set `fetch` to a function with the signature of the standard `fetch()`, such as Node.js's own `fetch` or a wrapper around it:
+
+```javascript
+const client = new FilesClient({
+  apiKey: 'YOUR_API_KEY',
+  fetch: (url, init) => instrumented(url, init), // or Node.js's own fetch
+});
+
+Files.configureNetwork({ fetch }); // for calls made without a client
+await User.list({}, { fetch: otherFetch }); // for one call
+```
+
+A per-call `fetch` takes precedence. Otherwise a client uses its configured `fetch` or the SDK's cross-fetch default. Calls without a client use the global `fetch` from `Files.configureNetwork()`, falling back to cross-fetch. Clients do not inherit the global setting.
+
+The selected `fetch` handles API requests and upload parts. Downloads use the File's own `fetch`, then its client's setting or, without a client, the global setting. With a configured `fetch`, a download requests the whole file in one GET with `Accept-Encoding: identity` so that the stored bytes arrive unchanged. It does not download ranges in parallel. If the response is interrupted, recovery follows the version and destination requirements under [Resuming a Download](#resuming-a-download). Each request follows the storage retry policy and must finish within its attempt's timeout.
+
+Without a configured `fetch`, File downloads use Node.js `https` and the selected agent, including parallel ranges where supported.
+
+The SDK remains responsible for redirects, retries, timeouts and logging. It also chooses an agent and passes it as `init.agent`; an HTTP client that does not use agents can ignore that option. Your `fetch` implementation must:
+
+- leave redirects to the SDK: given `redirect: 'manual'`, resolve with the redirect's response and its `Location` instead of following it. A response your `fetch` reports as `redirected` fails the request.
+- send each request once, without retrying it itself. The SDK's retry policy decides what is sent again, such as an upload part that must not be.
+- stop the request and its response body when `init.signal` aborts. The SDK aborts that signal when the call is cancelled, the attempt times out, a download stops early or fails, or another part of the same upload fails.
+- send a Node.js stream body, which comes with `duplex: 'half'`.
+- report a TLS certificate verification failure with the same `code` Node.js uses, on the error or its `cause`, if you want the SDK to recognize it as a failure that must not be retried.
+
+Pass a `signal` in the File's download options to control that download. Models do not retain the signal from the API call that returned them.
+
+## Uploads
+
+Upload helpers support both argument orders through separate method names. `upload()`, `uploadFromData()` and `uploadFromStream()` take the source first. `uploadFile()`, `uploadData()` and `uploadStream()` take the destination first. The SDK does not infer the order from the strings.
+
+```javascript
+await File.upload('local/report.csv', 'reports/report.csv');           // the same as uploadFile('reports/report.csv', 'local/report.csv')
+await File.uploadFromData('hello', 'reports/hello.txt');               // uploadData('reports/hello.txt', 'hello')
+await File.uploadFromStream(stream, 'reports/big.csv', {}, { size });  // uploadStream('reports/big.csv', stream, {}, { size })
+await File.uploadFileToRemoteServer('local/report.csv', 1, 'report.csv'); // uploadToRemoteServer(1, 'report.csv', 'local/report.csv')
+await File.uploadFileToRemoteServer('local/reports/report.csv', 1);       // to report.csv at the remote server's root
+await client.files.upload('local/report.csv', 'reports/report.csv', { mkdir_parents: true });
+```
+
+For `uploadFileToRemoteServer()`, `uploadFileToSnapshot()` and `uploadFileToChildSite()`, the destination path follows the destination's ID. If you omit that path or pass `undefined`, the SDK uses the source file's name at the destination's root. An explicit destination path is used exactly as supplied.
+
+An upload follows the [REST upload protocol](https://developers.files.com/rest/files/files/#upload-file-optimized). It begins with `begin_upload`, supplying the known size and `with_direct_connection_info`, then requests batches of part grants ahead of the parts that need them. Those requests stay within the upload plan, size and the grant's `available_parts`. Failed speculative grant requests and grants left unused when a stream ends do not fail the upload. The SDK waits for every grant request to settle before the upload settles.
+
+To complete the upload, the SDK sends `action: 'end'`, the upload's `ref` and its exact size to the path where it began. If storage returns ETags, completion must include every part's `ETag`; the SDK refuses to complete an upload with only some of them. An upload whose storage returns no ETags completes without them. The `mkdir_parents`, `with_rename`, `buffered_upload` and `restart` parameters are sent to `begin_upload`, and the other parameters are sent to completion.
+
+### Upload Finalization
+
+The SDK adds `async_finalize: true` to the completion request. For a remote server integration or Files Agent, Files.com can finish the upload in the background and return HTTP 202 with `{ status: 'pending', ref }` while finalization continues. Other destinations, and servers that do not recognize the parameter, return the File directly.
+
+After each pending response, the SDK reports finalization progress and waits before checking again: one second after the first, two after the second, and three thereafter. It resends the same completion parameters, including `ref`, size and ETags, with the original credentials, Workspace, headers and site. The upload resolves with the completed File or rejects with an error.
+
+An API error, including a failure of finalization itself, reports the upload's outcome with `completionUnknown: false`. A pending response must be a JSON object with `status: 'pending'` and the upload's own `ref`. If it does not meet those requirements, the SDK stops sending requests and rejects with `completionUnknown: true`, because the upload's outcome is unknown.
+
+The upload's `signal` can interrupt an active status request or the wait between requests, causing the upload to reject with the signal's reason. An exception from `onProgress` during finalization also stops waiting with `completionUnknown: true`. Files.com may still complete the upload after either interruption. The SDK imposes no overall deadline beyond `signal` and each request's own `timeoutSecs`.
+
+### Upload Sources
+
+`upload()` and `uploadFile()` open the local file after admission under `maxConcurrentFiles`, before starting the upload. They record its size, read parts at their positions and close it when the upload settles.
+
+`uploadFromData()` accepts a string, bytes, an `ArrayBuffer`, or an array of string or byte chunks. These inputs have known sizes. Byte inputs, including arrays containing byte chunks, are copied during the call. You can reuse the buffers and array as soon as the call returns. If the copy cannot be admitted immediately, the call rejects with `FilesError` before sending anything; see [Upload Buffer Limits](#upload-buffer-limits).
+
+Strings need no initial copy. The SDK retains the strings present at the call and encodes each part as UTF-8 when read.
+
+Streams and iterables are read as parts need bytes. The SDK copies each supplied chunk immediately into the current part and a retained remainder for later parts. Changing a consumed chunk cannot change the uploaded bytes, including retries. The SDK leaves the source open and never ends or destroys it.
+
+A stream's size is unknown unless supplied as `options.size`. Unknown-size uploads send parts serially and check for the end before requesting another grant.
+
+Invalid transfer options reject with `InvalidParameterError` before opening a source, copying data, adding stream listeners or sending requests. Other request options retain their normal behavior.
+
+### Upload Part Sizes
+
+When the size is known and the grant fixes neither length nor checksum, the SDK plans part sizes. S3 uploads use parts of at least 8 MiB, enlarged to fit within 10,000 parts or a smaller `available_parts`. Parts can be at most 5 GiB, allowing files larger than 1 TB.
+
+For remote server integrations and Files Agents identified by valid `direct_connection_info`, the API supplies the part size. The SDK uses the URL's `part_number` and `part_offset`, without a 10,000-part limit.
+
+Other grants use `partsize`. A grant requesting the whole file sends it in one request.
+
+### Upload Part Requests
+
+Each part uses the grant's `http_method`, exact `headers` and signed URL. Its bytes form the raw body or, with form `parameters`, the last field of a multipart form. Size and type follow the grant's `send` instructions. A supplied form boundary is retained.
+
+The SDK refuses a part before sending if it cannot honor the grant exactly. Examples include a fixed length differing from the part, a form content type other than `multipart/form-data`, a missing required boundary, or duplicate values for one field.
+
+Every grant must retain the upload's `ref`. When it supplies a `path`, that path must identify the upload's file in its Workspace. The Workspace comes from the request's `workspaceId`, the site path (`_/Workspaces/<id>/...`), or, if neither specifies one, the API's first response.
+
+Within that Workspace, the grant can use the original path or its site-path form. With `with_rename`, it can name the renamed file in the same folder. Later grants must identify that same file and Workspace.
+
+### Parallel Upload Parts
+
+The SDK uploads parts in parallel only when the grant allows it (`parallel_parts`) and the file size is known. If a later grant withdraws that permission, the SDK waits for the parts already sent to settle, then sends the remaining parts one at a time, in order.
+
+### Stopping an Upload
+
+A part failure or aborted `signal` stops further sends and reads, including waits for stream data. Other parts of that upload are stopped even without a timeout. Other uploads, including those in the same job, continue.
+
+After all sent parts settle, the upload rejects with its first failure or the signal's original reason, including `null`, `NaN` and other falsy values. Cleanup does not replace that reason, and the upload never completes. See [Retries, Timeouts and the HTTP Client](#retries-timeouts-and-the-http-client) for retry rules and errors with `completionUnknown: true`.
+
+## Transfer Concurrency
+
+The concurrency controller chooses how many part or range requests a transfer can have in progress at once. Using a monotonic clock, it measures accepted bytes, request durations and how long the target capacity was in use. It evaluates a window only when requests occupied most of that capacity, then adjusts the target according to throughput and estimated queueing. The queue estimate compares the window's transfer rate with the fastest rate observed.
+
+### Upload Startup
+
+S3 uploads use Files.com's storage or a customer's bucket unless the first grant identifies a remote server integration or Files Agent.
+
+With `startup: 'default'`, S3 uploads start at one part. A window without queueing raises the target by half, rounded up. The increase is retained if the second window delivers at least `baseline × (1 + 0.5·d/n)` with little queueing, where `n` is the prior target and `d` is the increase. Otherwise the controller withdraws it and waits two windows before another increase.
+
+A window at 96 MiB/s ends warmup immediately. Warmup otherwise ends at the policy's starting target of 32.
+
+With `startup: 'aggressive'`, S3 uploads start at 32. Remote server integrations and Files Agents also start at 32, without warmup, under either startup option. They use a separate controller from S3 uploads, including within a job.
+
+### Concurrency After Startup
+
+After startup, all uploads follow the same policy. The controller probes with four more requests and keeps the increase if throughput improves by 1%. It withdraws the increase after two windows without that gain. Rising queueing combined with falling throughput reduces the target by 8%, down to a minimum of 4. A temporary failure reduces it by 35%, and throttling reduces it by 10%. Further failures from attempts that began before a reduction do not reduce the target again. A throttle's `Retry-After` blocks new requests until the delay has elapsed.
+
+`maxConcurrency` defaults to 32 and allows at most 1024. Both the policy's starting target and subsequent targets stay within that cap and the request budget. Grants requiring serial parts remain serial.
+
+Parallel downloads start at eight ranges without warmup, then use the same policy. Their measurements exclude disk waits and paused time.
+
+For fixed upload concurrency, set `concurrency: n`, optionally capped by `maxConcurrency`. It cannot be combined with `startup`. Transfer-specific options are validated before sending anything.
+
+The hard budgets are separate from the controller: without a job, every transfer of the process shares 32 storage requests at once in each direction and 256 MiB of upload data, and learns on its own. A request permit is given back while a part waits to be retried, while its buffer stays held, and while a transfer is paused.
+
+```javascript
+const job = new Files.TransferJob({ maxConcurrency: 32, maxBufferBytes: 256 * 1024 * 1024, maxConcurrentFiles: 4 });
+await Promise.all(paths.map(path => File.upload(path, `reports/${path}`, {}, { job })));
+job.snapshot(); // { maxBufferBytes, maxConcurrency, maxConcurrentFiles, controllers: [{ key, target, phase, decisions, ... }] }
+```
+
+Pass `options.job` to share a `Files.TransferJob`'s budgets: `maxConcurrency` requests per direction (32 by default), `maxBufferBytes` of upload data and `maxConcurrentFiles` files (unlimited by default).
+
+The job shares a controller across transfers with the same direction, destination kind (S3 or remote), startup and concurrency options. Measurements from one file inform the next. Separate jobs and transfers without a job learn independently.
+
+Job budgets apply from the transfer call until it settles, including an upload's `begin_upload` and completion requests. Earlier API calls, such as `File.find()` or `file.download()` to obtain `download_uri`, fall outside them. To bound that entire sequence, use your own admission counter around `download()` and `downloadToFile()`.
+
+### Upload Buffer Limits
+
+`maxBufferBytes` accounts for upload data held by a job or, without a job, by the process. Bytes are reserved before allocation. It covers part buffers, forms, copies of in-memory data and retained stream chunks.
+
+#### Part Buffers and Forms
+
+A part's buffer counts from before reading until the part settles. A view into an existing data copy is not counted twice. Multipart forms count alongside their part buffers, with text encoded directly into the form.
+
+A renewed form reuses the earlier form's allocation where possible. Additional space must fit immediately within the limit or the upload fails with `FilesError`. Other parts wait for buffer space.
+
+#### In-Memory Upload Data
+
+`uploadFromData()` copies byte inputs during the call, so both a file slot (`maxConcurrentFiles`) and buffer space must be available immediately. This prevents an upload waiting for a file slot from holding buffer space that an already admitted upload needs to finish. A copy larger than the entire budget is allowed only when the budget is otherwise empty, and no other upload can hold buffer space alongside it. The SDK retains the copy until the upload settles and uses views of it for the parts.
+
+If the copy cannot be admitted immediately, the call rejects with `FilesError` before copying or sending anything. You can retry when space and a file slot are available, or supply a string, stream or local file. Strings need no initial copy, so they can wait for admission normally.
+
+#### Stream Chunks
+
+A stream chunk is copied as soon as the stream supplies it. The current part receives its bytes; the rest is retained for later parts. Before reading a part, the SDK reserves room for that remainder using the largest chunk seen so far, or initially the byte stream's `highWaterMark`.
+
+An unexpectedly larger remainder is admitted if it fits the budget. It may exceed the budget only when all retained bytes belong to that upload. Otherwise the upload fails with `FilesError` before copying the remainder and does not retain the source chunk. Use smaller chunks or a larger budget in that case.
+
+While an upload exceeds the budget, no other upload reads its stream. Parts consuming an oversized retained remainder are admitted one at a time. Checking whether a stream has ended consumes no bytes.
+
+#### Budget Exceptions and Cleanup
+
+One upload may exceed the budget while holding it alone: an oversized input copy, a stream remainder with the part reading it, or a part that cannot fit alongside its own upload's retained copy or remainder. Other parts wait.
+
+If uploads hold all available space while each waits for space held by another, the last requester fails with `FilesError` and releases its allocation. The SDK does not raise the budget to break that deadlock.
+
+An unknown-size source that the API requires in one request reserves the whole budget while reading. It fails if the source exceeds half the budget; supply `size` to avoid that limit.
+
+Every upload releases its allocations and file slot when it settles. `maxBufferBytes` covers uploads; see [Download Memory Use](#download-memory-use) for downloads.
+
+## Progress, Pause and Resume
+
+```javascript
+const control = new Files.TransferControl();
+const onProgress = ({ bytesTransferred, totalBytes, bytesPerSecond, state }) => render(bytesTransferred, totalBytes, bytesPerSecond, state);
+const upload = File.upload('local/big.iso', 'images/big.iso', {}, { control, onProgress });
+control.pause();  // no new part is sent or read; parts already on the wire finish
+control.resume(); // goes on where it stopped, with the same ref and the parts already stored
+await upload;
+```
+
+`onProgress` receives `{ direction, bytesTransferred, bytesSent, totalBytes, bytesPerSecond, elapsedMs, finalizing, finalizationProgress, state }`. It runs at the start, at most every 100 ms while bytes transfer, after each pending finalization response, and at the end.
+
+`bytesTransferred` counts each byte once after storage accepts its part or the destination receives it. `bytesSent` includes resent upload parts and download bytes received but not delivered. `elapsedMs` and `bytesPerSecond` use a monotonic clock and exclude paused time.
+
+From the first pending upload response until its outcome, `finalizing` is `true`. The `finalizationProgress` field contains the percentage in the latest pending response, from 0 to 100, or `null` if that response supplied none. Byte counts remain unchanged during this wait. Even a pending response at 100 is still pending; the upload completes only when Files.com returns the File. The final report, and every download report, has `finalizing: false` and `finalizationProgress: null`.
+
+An exception from `onProgress` fails an active transfer. An exception from the final report is ignored.
+
+### Pausing Transfers
+
+A `Files.TransferControl` affects every transfer using it as `options.control`. Pausing stops new requests and reads, retains accepted parts, written bytes and the upload's `ref`, and releases permits held by requests waiting for admission.
+
+Requests being renewed or prepared by callbacks are checked before sending. Downloads using a configured `fetch`, including redirects, are checked after callbacks and immediately before calling `fetch`. A paused request waits within its `timeoutSecs` budget; a stopped request is not sent.
+
+Downloads deliver no bytes while paused. A chunk arriving during the pause waits until resume. Responses remain unread, so storage or the attempt's timeout may end them during a long pause. The download then requests the bytes not yet delivered.
+
+Pausing retains progress. Use the transfer's `signal` to cancel it.
+
+## Signed URL Expiration in Browsers
+
+The standalone helpers read Files.com, Amazon S3, Google Cloud Storage and Azure signed URL expiration without importing the SDK client or Node download code:
+
+```javascript
+import { getUrlExpiration, isUrlExpired } from 'files.com/lib/utils/urlExpiration'
+
+const expiresAt = getUrlExpiration(downloadUri) // epoch milliseconds, or null if unknown
+if (isUrlExpired(downloadUri)) {
+  // Request a fresh URL through the API and the current viewing context.
+}
+```
+
+Both helpers accept an optional second argument: an ISO date-time expiration supplied by the API. They use the earlier known expiration. Expiration at the current time counts as expired. They use the local clock, do not modify the signed URL, and do not validate its signature or renew it. Unknown or malformed expiration information returns `null` from `getUrlExpiration` and `false` from `isUrlExpired`; that does not prove a URL is valid or never expires.
+
+An application can keep SDK 1.x and install 2.x under an npm alias, then import just this module:
+
+```sh
+npm install files-sdk-v2@npm:files.com@^2
+```
+
+```javascript
+import { getUrlExpiration, isUrlExpired } from 'files-sdk-v2/lib/utils/urlExpiration'
+```
+
+A URL can stop working before its stated expiration. `isUrlExpiredResponse(status, body)` recognizes HTTP 400 or 403 responses that explicitly report expiry:
+
+- A complete Files.com JSON error of at most 4096 bytes with top-level `type` `download_request_expired` or `upload_request_expired`.
+- A non-JSON body whose first 4096 bytes contain S3's "Request has expired", the XML Code `ExpiredToken`, or Azure's "Signature not valid in the specified time frame", matched without regard to case.
+
+A body beginning as JSON is evaluated only by that top-level type. Longer or malformed JSON does not qualify, and a marker embedded inside JSON does not qualify. Other statuses or responses, including `AccessDenied`, `SignatureDoesNotMatch` and login pages, are not treated as expired.
+
+Pass a body you have already read as a string, `ArrayBuffer` or view such as `Uint8Array`. The helper inspects at most `URL_EXPIRED_RESPONSE_BYTES` (4096) bytes. Read at most 4097 bytes from a refused response stream; the extra byte establishes whether the complete body exceeds the limit.
+
+```javascript
+import { isUrlExpiredResponse } from 'files.com/lib/utils/urlExpiration'
+
+// status and errorBody: a refused response's status and the bytes of its body already read, at most 4097 of them.
+if (isUrlExpiredResponse(status, errorBody)) {
+  // Request a fresh URL through the API and the current viewing context.
+}
+```
+
+It neither sends requests nor renews URLs. The SDK's own uploads and downloads use it, and the URL helpers, as described under [Retries](#retries-timeouts-and-the-http-client) and [Downloads](#downloads).
+
+A native video element makes its own requests, so the player still owns obtaining replacement URLs, preserving playback position and bounding renewal attempts. A media error does not give the failed response's body, so `isUrlExpiredResponse` cannot judge it. These helpers do not turn on the SDK's Node download renewal for a video element.
+
+## Downloads
+
+`file.downloadToFile(path, options)`, `file.downloadToStream(writable, options)` and `file.downloadToString(options)` take `{ signal, onProgress, control, job, maxConcurrency }`. A download's `maxConcurrency` (32 by default) bounds all its storage requests at once, its first response included; the job's, or the process's, request limit bounds them too.
+
+### Initial Download Response
+
+The download first requests the whole file. HTTP statuses other than 200 fail with that `status` before writing any response bytes, unless the status permits retry, such as 429, 503 or another server error. A whole or range response with `X-Files-Frontend-App` is refused with `FilesError` before reaching any destination.
+
+### Resuming a Download
+
+A response with a declared size, strong `ETag` and no content coding permits range-based recovery. After an interruption, the SDK requests the remaining bytes with `Range` and `If-Match`, accepting only that exact range of the same version. A stream never receives the same byte twice.
+
+If a response indicates that the source version has changed, the SDK can reset a file or string destination and restart from byte zero. A stream that has already received bytes fails instead, because it cannot take back those bytes. Without the metadata required for range recovery, an interrupted download also restarts only for a file or string destination; a stream that has already received bytes fails.
+
+### Renewing Download URLs
+
+Before sending, the SDK checks the URL's signature expiration after request callbacks, logging and agent selection, alongside stop and pause checks. No callback runs between that final check and the send.
+
+A File with a `path` renews through its own options, client, credentials and Workspace, as `download()` does, using the download's `signal`. Each request uses the agent selected for its actual URL. A File constructed from a URL alone cannot renew and fails with the expired-URL `FilesError`.
+
+If a parallel download ends while a range is renewing its URL, that range is not sent. An unused renewal is cancelled. The download waits for renewal to settle before completing or renewing again.
+
+Renewing before any request was sent does not consume a retry, even with `maxNetworkRetries: 0`. It still stops after two renewals without delivering a byte. A redirect to an expired URL counts as a retry because a request was already sent.
+
+HTTP 400 or 403 identified by `isUrlExpiredResponse` follows the same rules as that redirect, regardless of the stated expiration or local clock. The SDK reads at most 4097 bytes of the refusal, without writing or logging them. Concurrent expiry responses share one renewal. That renewal may return the same URL; the SDK uses it unless its signature has expired.
+
+The same limit of two renewals without delivering a byte applies. Exceeding it raises the expired-URL `FilesError`; exhausting retries fails with the refusal's status. Other refusals, including ordinary 403 responses, do not trigger renewal.
+
+### Parallel Downloads to Disk
+
+Files of at least 16 MiB can download in parallel 8 MiB ranges when using Node's `https.Agent` without `maxSockets` or `maxTotalSockets` limits, as with the default global agent. Other agents and configured `fetch` implementations download one response at a time.
+
+While the first response waits unread, the SDK probes the second range. The probe requires a spare concurrency slot, counting the initial request. A limit of one prevents splitting. The download splits only if the probe returns an intact HTTP 206 with exactly the requested range of the same version within two seconds. Otherwise the initial response supplies the whole file.
+
+After a successful probe, the first response supplies the first range and stops; the probe supplies the second. Later ranges wait for controller admission and both the download's and job's or process's request permits. Interrupted ranges resume at their first unwritten byte.
+
+Storage requests use the selected agent with download preconditions and any `Range`, excluding client credentials and headers.
+
+For new sockets created through the unmodified global agent, the SDK requests a 4 MiB `highWaterMark` without changing the agent. This applies only when its options specify none of `highWaterMark`, `readableHighWaterMark` or `writableHighWaterMark`. Existing sockets and other agents retain their own settings. This is a backpressure threshold, not a maximum allocation.
+
+### Download Destinations
+
+A local destination is opened and emptied after file admission under `maxConcurrentFiles`, before requesting content. Waiting or cancelling before opening leaves it unchanged, including cancellation immediately after the call or as admission is granted.
+
+The SDK writes at each byte's position in 1 MiB batches. It closes the file before settling the promise and releasing admission, without flushing it to storage.
+
+A stream receives bytes at its own pace. If its `write()` returns `false`, the SDK waits for the stream to drain or for cancellation before delivering more bytes. After delivering all bytes, it ends the stream and calls `close()` if available. If the download fails, the SDK closes or destroys the stream.
+
+Completion requires the stream's finish after the SDK ends it. If another caller ends it first, the SDK stops delivering bytes and rejects with the first resulting failure, such as closure or a rejected write. Such a stream can complete the download only if it already received every byte and has neither closed nor failed. An exception from `end()` fails the download with that exception.
+
+Failure or cancellation stops all outstanding requests, including those awaiting a response. The promise settles with the first failure after every request closes and every URL renewal settles, including failures during the final writes.
+
+### Download Memory Use
+
+Downloads have no configurable byte limit, and `maxBufferBytes` does not apply. Total memory also depends on the transport and destination buffers.
+
+The SDK bounds the number of responses whose bytes it retains by requiring each request to hold permits under both the job's or process's `maxConcurrency` limit (32 per direction by default) and the download's own limit. Those permits remain held from sending until the request has closed and every byte received from it has been written or discarded, including a file's final batch. The same response limit applies across all files in progress.
+
+- File staging holds less than 1 MiB of earlier chunks plus the latest transport chunk. That latest chunk is retained without copying, including any larger backing allocation. A chunk received while paused stays until resume.
+- Transport buffering includes the response and socket buffers, or a configured `fetch` body and its conversion to a Node.js stream. `highWaterMark`, including the 4 MiB setting for new global-agent sockets, is a backpressure threshold, not a maximum.
+- Stream destinations receive no more bytes after `write()` returns `false` until they drain or the download stops. Their own buffers can exceed `highWaterMark` by the latest chunk.
+- Before retrying, staged bytes are written or discarded before permits are released. Delivered file or stream bytes remain. String chunks also remain unless the download restarts from byte zero.
+- String downloads retain a copy of every chunk, then allocate a combined buffer and decoded string. At completion, the chunk copies and combined buffer occupy about twice the file size, in addition to the string.
+
+## Folder Uploads and Downloads
+
+`File.uploadDirectory()` uploads a local folder, with everything in it, to a new Files.com folder, and `File.downloadDirectory()` downloads a Files.com folder, with everything in it, into a new local folder. Both take the source first, and a client offers them too:
+
+```javascript
+const uploaded = await File.uploadDirectory('local/reports', 'reports/2026');
+// { directories: ['empty', 'q1'], files: ['q1/jan.csv', 'summary.csv'], bytes: 4096 }
+const downloaded = await client.files.downloadDirectory('reports/2026', 'copies/2026', { signal });
+```
+
+### Folder Destinations
+
+Folder transfers create a new destination. An upload stops if the API reports `processing-failure/destination-exists`. A download creates its local folder without `recursive`, failing with `EEXIST` if anything occupies the path or `ENOENT` if the parent is missing. Transfers do not merge into an existing destination. After failure, the created folder and its contents remain.
+
+### Folder Contents
+
+Before sending anything, an upload reads the entire local tree. It refuses symbolic links, sockets, devices and anything other than folders or regular files. It then creates all folders, including empty ones, and transfers files with `uploadFile()`.
+
+A download describes the source folder and lists each folder completely. It creates local folders, including empty ones, and opens each file exclusively with `'wx'`, preventing replacement or following of an existing file or symbolic link. An invalid local name (empty, `.`, `..`, or containing slash, backslash or NUL) fails before writing that entry. Other names are preserved exactly, including `#`, `%` and spaces.
+
+### Folder Transfer Concurrency
+
+Files transfer one at a time, sharing `options.job` or a job created for the call. This carries controller measurements between files within one set of budgets. Upload parts can still run in parallel. Downloads use `downloadToStream()`, one response at a time rather than parallel ranges.
+
+### Folder Transfer Options and Limits
+
+Request options apply to every API request. Transfer options apply to each file, and `onProgress` starts again for that file. `size` is refused because each file has its own size. The first failure ends the call with that failure. `signal` cancels with its original reason, including before work begins or while reading the upload tree; no further reading or sending occurs.
+
+The API has no create-if-absent operation for files. An upload can replace a file another writer created at the same path. A site configured to create missing parents can also create the destination's parents. Downloads do not protect local folders from replacement by another process during the transfer.
+
+### Folder Transfer Results
+
+The result lists created folders, including empty ones, and transferred files in transfer order, using paths relative to the destination with `/` separators. It also reports transferred file bytes.
+
+Uploads sort each folder's names by UTF-16 code units and visit a folder's contents before the next name. Byte counts come from the API's completed File, so a file changed after the initial tree scan counts as uploaded. Downloads follow API listing order, visiting each folder before subsequent entries, and count bytes written.
+
+Folder transfers require Node.js.
+
+## Lists, One Item at a Time
+
+A list method such as `User.list()` requests every page and resolves to all of their items, unless `autoPaginate` is off. A list that pages with a cursor also has an iterator, such as `User.listIterator()` or `Folder.listForIterator()`. It takes the same arguments, gives the items one at a time, and requests a page only when its items are needed:
+
+```javascript
+for await (const user of client.users.listIterator({ per_page: 100 })) {
+  if (user.getUsername() === 'admin') break; // no further page is requested
+}
+```
+
+The iterator requests nothing until the first `next()`. It retains only the current page and requests the next after every item has been consumed. Calls to `next()` are answered sequentially in call order. A failed request or repeated cursor ends iteration with an error.
+
+### Iterator Settings
+
+Parameters, options and settings are captured when creating the iterator. Parameter objects and arrays are copied recursively, including `sort_by` and `filter` maps. Agents, functions and similar option values retain their references. The iterator uses its client's settings or captures the global settings when created without a client.
+
+Every page uses the parameters, options and settings captured when the iterator was created, so later changes to your parameter objects or global settings do not affect its requests. Returned models retain the options and settings as with other client calls, including credentials, base URL and Workspace, but do not retain the signal. Changing a returned model's headers does not affect later pages.
+
+Parameter validation occurs on the first `next()`, as for a list call. Invalid parameters, such as an array instead of a parameter object, reject before any request.
+
+### Ending Iteration
+
+Leaving the loop or calling `return()` stops further page requests. If `options.signal` aborts, an active page request is cancelled without retry. The next `next()` rejects with the original signal reason, even if unread items remain in a received page; those items are discarded.
+
+After that rejection, later `next()` and `return()` calls report completion. An iterator already finished stays finished if the signal later aborts.
+
+## Waiting for Copies, Moves and Deletions
+
+A File's `copy()`, `move()` and `beginDelete()` methods resolve as soon as the API accepts the operation; the work may continue in the background. You can call these instance methods on a File returned by an API call or one you construct for a path, and they use that File's client and options. To wait until the operation finishes, call `waitForCompletion()` on the returned `FileAction`. Copy and move helpers also expose `waitForCompletion()` on their raw API responses:
+
+```javascript
+const reports = new File({ path: 'reports/2026' }, { client });
+const copied = await reports.copy({ destination: 'archive/2026' });
+await copied.waitForCompletion(); // resolves once the copy is confirmed complete
+
+const deleting = await new File({ path: 'old-reports' }, { client }).beginDelete({ recursive: true });
+await deleting.waitForCompletion({ timeoutMs: 10 * 60 * 1000, pollIntervalMs: 5000, signal });
+
+const moved = await file.moveToRemoteServer(1, 'backup/report.csv'); // the API's response, as before
+await moved.waitForCompletion();
+```
+
+### Completion Status and Errors
+
+With a valid `file_migration_id`, the wait requests the File Migration immediately, then every `pollIntervalMs` (1000 by default). It continues through `pending` and `processing` and resolves only for `completed`. A `failed` or `cancelled` migration rejects with a `FilesError` containing its `failure_message`. Any other status, including `complete`, also rejects.
+
+Without a migration, the action must itself report exactly `completed` to resolve immediately. Any other status or an invalid migration ID rejects immediately.
+
+Errors produced by the wait, including timeouts, have `fileAction` and, once a migration response has been accepted, `fileMigration` with its latest value. Other failures pass through unchanged without those fields: request errors, invalid-option `InvalidParameterError`s and the signal's reason.
+
+Completion confirms the reported action or migration. After a native-storage folder move, descendant paths can still be updating. The API exposes no status for that work; check a particular path before depending on it.
+
+### Wait Deadlines and Cancellation
+
+Set `timeoutMs` to impose an overall deadline; otherwise there is none. Expiration rejects with `FilesError`. Each status request retains ordinary request timeouts and retries.
+
+The wait's `signal` interrupts an active request, an unaccepted response or the interval between requests. It rejects with the original reason, including falsy values. A completion response received after cancellation cannot resolve it, even if cancellation occurs while logging that response. Timeout and cancellation stop waiting; the action continues.
+
+### Wait Request Context
+
+Every status request uses the initiating request's site, credentials, Workspace and headers, including any relocated region host. Later client or global changes do not affect it. This context is private: it is not stored in model `attributes`, model `options` or response fields.
+
+The wait takes its own signal. It does not reuse the initiating call's signal, even if the `FileAction` retains that signal in the original File's options.
+
+Ordinary `delete()` resolves on HTTP 204. Use `beginDelete()` to wait for deletion to finish.
+
+## Files.com Paths as Native File Handles and Directories
+
+`client.fs` offers Node.js's `fs/promises` conventions over a client's Files.com paths, so code written for Node.js's own file handles and directories can work on Files.com by using it instead of `fs.promises`:
+
+```javascript
+const handle = await client.fs.open('reports/daily.csv', 'r+');
+const { bytesRead } = await handle.read(buffer, 0, 64, null); // from the handle's position, as Node.js reads
+await handle.write('total', 0);                                // published to Files.com before it resolves
+await handle.close();
+
+for await (const entry of await client.fs.opendir('reports')) {
+  console.log(entry.parentPath, entry.name, entry.isDirectory());
+}
+```
+
+A file handle has `FileHandle`'s methods, results and lifecycle: positions, encodings, vectors, truncation, streams and `close()`. Each change uploads the whole file and resolves only once that upload has completed, and `open(path, 'w')` creates or empties the file before it resolves.
+
+A directory lists its entries a page at a time through the lazy Folder listing, as `Dir` does.
+
+Unsupported operations reject with `NotImplementedError` before changing anything: append flags (`'a'` and related flags, including `O_APPEND`), exclusive creation, creation modes, ownership and timestamp changes, physical syncs and synchronous calls. This includes a path's `appendFile()` with its default append flag.
+
+`appendFile()` with a supported non-append flag such as `'r+'` follows that flag. A mode is ignored when the flags do not create a file, matching Node.js.
+
+Native file handles and directories require Node.js. See [the filesystem reference](docs/Filesystem.md) for supported methods and guarantees.
+
+## Lockout Region Mismatch
+
+A site requiring a particular region or cipher can report a lockout region mismatch when reached through another edge. The SDK recognizes the typed `not-authenticated/lockout-region-mismatch` HTTP 403, or a legacy plain-text 403 beginning `You have connected to a URL` with an `X-Files-Host` header, regardless of `Content-Type`.
+
+The SDK resends the same method, path, query, body, headers and credentials to `data.host`, falling back to `X-Files-Host`.
+
+### Trusted Region Hosts
+
+Only a mismatch returned by the API's original origin qualifies, including redirects within that origin. A mismatch after a cross-origin redirect does not qualify, even if a later redirect returned to the original origin without credentials. Other 403 responses and non-API requests, such as upload parts, do not trigger relocation.
+
+By default, relocation permits only HTTPS `files.com` and its subdomains on the default port. Set `trustRegionHost` to approve a custom HTTPS origin. The callback receives the proposed origin and the request's original origin and must return `true` to approve. It is not called for Files.com hosts or non-HTTPS hosts; non-HTTPS hosts are never trusted.
+
+Set `followRegionMismatch: false` to handle mismatches yourself. Both settings belong to a client or `Files.configureNetwork()`.
+
+### Region Retry Budget
+
+Relocation consumes a retry from the same `maxNetworkRetries` budget as network failures and gets its own attempt timeout. With a limit of 0, no mismatch is followed. An aborted signal prevents resending and rejects with its original reason. A consumed stream body, including an attachment stream, cannot be resent.
+
+### Lists and Later Calls
+
+A list captures its site, headers, credentials and Workspace before preparing or logging its first request. Every page, including iterator pages, uses that context despite later configuration changes. A mismatch on any page changes only the list's host for that page and subsequent pages. Cursors go only to the original site or the approved relocation host. New calls capture the current settings.
+
+A request using its client's site, credentials and Workspace updates that client's host. A request using global settings updates the global host. The update applies only if those settings still have the same site, credentials and Workspace when the mismatch arrives. Later calls use the relocated host, and `getBaseUrl()` returns it. Other clients are unaffected.
+
+Per-call credentials or `workspaceId`, calls without credentials such as session creation, and calls whose settings changed while in progress relocate only their own operation.
+
+### Handling Region Mismatches Yourself
+
+An unfollowed mismatch fails with an error whose `regionMismatch` has:
+
+- `host`: the API's host, or `null`.
+- `origin`: its parsed HTTPS origin, or `null`.
+- `from`: the original request origin.
+- `approved`: whether the host is trusted.
+- `reason`: `'disabled'`, `'untrusted-host'`, `'no-host'`, `'same-host'`, `'retry-budget'` or `'body-not-replayable'`.
+
+An integration handling relocation can save an approved `origin` as its `baseUrl` for later requests.
+
+```javascript
+const client = new FilesClient({
+  apiKey: 'YOUR_API_KEY',
+  baseUrl: 'https://files.example.com',
+  trustRegionHost: origin => origin === 'https://files-eu.example.com',
+});
+```
+
+## Attachments
+
+Some API parameters take a file, such as `attachment_file` when creating a behavior. Pass the file as an `Attachment`. The SDK sends it inside the request's JSON body as a file object with `encoded_content` and, when given, `filename` and `type`, alongside the request's other parameters, which are sent unchanged.
+
+```javascript
+import { readFile } from 'node:fs/promises';
+import Attachment from 'files.com/lib/Attachment.js';
+import Behavior from 'files.com/lib/models/Behavior.js';
+
+const behavior = await Behavior.create({
+  path: 'invoices',
+  behavior: 'watermark',
+  value: { gravity: 'SouthEast', max_height_or_width: 20, transparency: 25 },
+  attachment_file: new Attachment(await readFile('watermark.png'), { filename: 'watermark.png', type: 'image/png' }),
+});
+```
+
+`new Attachment(source, { filename, type, maxBytes })` accepts a `Buffer` or other `Uint8Array`, or a Node.js `Readable` stream of bytes, such as one from `fs.createReadStream`. A string is never treated as a file path. `filename` and `type` are sent exactly as given.
+
+### Attachment Size and Memory
+
+The `maxBytes` option limits each attachment to 64 MiB by default (`Attachment.DEFAULT_MAX_BYTES`), so the attachment file bytes in one request cannot exceed the sum of those individual limits. An oversized `Buffer` is rejected when you construct the `Attachment`. For a stream, the SDK rejects as soon as the available bytes would exceed the limit, before reading those bytes.
+
+Encoding reads at most 48 KiB at a time without retaining a complete Base64 string, using well under 1 MiB. This excludes source buffers and the request's other JSON parameters.
+
+### Attachment Source Ownership
+
+The SDK uses `Buffer` and `Uint8Array` sources without copying. Keep their bytes unchanged until the request finishes.
+
+A stream is read from its current position while sending, using only bytes already available. The SDK leaves no read pending. When the request ends through a response, error or timeout, reading stops immediately and later chunks remain available to you. The SDK does not close, rewind or destroy the stream, and consumed bytes are not restored after failure.
+
+A stream belongs to one request from the time that request is made until it ends. Starting another request with the same stream throws `InvalidParameterError` before anything is sent. Once any bytes have been read from the stream, its `Attachment` cannot be sent again. An attachment whose stream has not been read can be used by a later request.
+
+### Attachment Retries and Transfer
+
+Requests containing only buffer or byte-array attachments can retry network failures with the same bytes. Once a request reads any stream attachment, it cannot retry a network failure. Create a new stream and `Attachment` to try again.
+
+Buffer-only requests send an exact `Content-Length`. Stream attachments use chunked transfer encoding. As with other streamed bodies, redirects other than HTTP 303 are not followed.
+
+If the server responds early, the SDK stops sending and leaves remaining stream bytes unread. It reads and returns the full response, then closes the connection so the partially sent request is not left open or reused, including with keep-alive agents.
+
+### Attachment Errors
+
+An invalid source, filename, type or limit throws `InvalidParameterError` before reading anything. A source failure or exceeded stream limit during sending ends the request with `FilesError` carrying the stream's error message.
+
+Attachments require Node.js 22 or later and its `Readable` streams; they are not supported in browsers.
+
+## Modification Dates During Downloads
 
 `checkDownloadModificationTime` defaults to `true`. Configure it globally with `Files.configureNetwork({ checkDownloadModificationTime: false })`, or independently per client and download:
 
@@ -1577,4 +1876,12 @@ The local value overrides the client/model setting. Each download snapshots the 
 
 Disabling this option suppresses automatic date preconditions and newer-date checks. Source changes detectable only by timestamps can then go undetected; strong ETag/version, size, byte and HTTP error checks remain enabled.
 
-When storage supplies a valid `Last-Modified` HTTP date, downloads keep that first date and send it as `If-Unmodified-Since` on subsequent requests, retries and signed URL renewals when no stronger version protection applies. A `412` response, or a successful response with a newer valid date, stops that attempt before its body is used. Missing or invalid dates remain compatible. This check has one-second precision: it cannot detect preserved timestamps, same-second edits or changes during one response, and it does not establish a strong version, enable parallel downloads or authorize persistent resume. Files dated in the future can be refused even when unchanged; correct the source machine's clock and file modification time before retrying. Downloads to a file can restart within the existing retry budget after discarding the attempt's bytes; a writable stream that already received bytes fails instead of replaying them. Failed file downloads can leave a partial destination; retry the complete download. These headers apply to the Node.js download helpers, including a configured `fetch`. These helpers are unavailable in a browser. Returning a signed download URL alone does not send a content request or automatically add this precondition to a browser-managed download.
+When storage supplies a valid `Last-Modified` HTTP date, the SDK retains that first date for the download. Subsequent requests, retries and signed URL renewals send it as `If-Unmodified-Since` unless stronger version protection applies. An HTTP 412 response, or a successful response with a newer valid date, stops the attempt before its body is used. A missing or invalid date does not by itself fail the download.
+
+Because HTTP dates have one-second precision, this check cannot detect preserved timestamps, same-second edits or changes during a single response. It does not establish a strong version of the file, enable parallel downloads or provide the validation needed for persistent resume.
+
+A file with a future modification time can be refused even if it has not changed. If that happens, correct the source machine's clock and the file's modification time before retrying.
+
+When a source change is detected, a download to a file can discard the attempt's bytes and restart within the existing retry budget. A writable stream that has already received bytes fails instead of receiving those bytes again. A failed file download can leave a partial destination, so retry the complete download rather than relying on that partial file.
+
+These preconditions apply to Node.js download helpers, including those using a configured `fetch`. The helpers are unavailable in browsers. Returning a signed URL alone sends no content request and does not add a precondition to a browser-managed download.
