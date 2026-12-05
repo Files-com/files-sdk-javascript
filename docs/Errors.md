@@ -130,6 +130,7 @@ These errors are derived from the error groups listed above.
 ### NotAuthorized_FilesAgentFailedAuthorizationError
 ### NotAuthorized_FolderAdminOrBillingPermissionRequiredError
 ### NotAuthorized_FolderAdminPermissionRequiredError
+### NotAuthorized_ForbiddenError
 ### NotAuthorized_FullPermissionRequiredError
 ### NotAuthorized_HistoryPermissionRequiredError
 ### NotAuthorized_InAppAiAssistantUnavailableError

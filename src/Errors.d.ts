@@ -394,6 +394,9 @@ export declare class NotAuthorized_FolderAdminOrBillingPermissionRequiredError e
 /** Folder Admin Permission Required */
 export declare class NotAuthorized_FolderAdminPermissionRequiredError extends NotAuthorizedError {}
 
+/** Forbidden */
+export declare class NotAuthorized_ForbiddenError extends NotAuthorizedError {}
+
 /** Full Permission Required */
 export declare class NotAuthorized_FullPermissionRequiredError extends NotAuthorizedError {}
 

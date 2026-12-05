@@ -749,6 +749,7 @@ Error
 |     `NotAuthorized_FilesAgentFailedAuthorizationError`|  `NotAuthorizedError` |
 |     `NotAuthorized_FolderAdminOrBillingPermissionRequiredError`|  `NotAuthorizedError` |
 |     `NotAuthorized_FolderAdminPermissionRequiredError`|  `NotAuthorizedError` |
+|     `NotAuthorized_ForbiddenError`|  `NotAuthorizedError` |
 |     `NotAuthorized_FullPermissionRequiredError`|  `NotAuthorizedError` |
 |     `NotAuthorized_HistoryPermissionRequiredError`|  `NotAuthorizedError` |
 |     `NotAuthorized_InAppAiAssistantUnavailableError`|  `NotAuthorizedError` |
