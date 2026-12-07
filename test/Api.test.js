@@ -2640,6 +2640,52 @@ describe('API client', () => {
     })
   })
 
+  it('sends a client\'s headers only to the API origin, not after a redirect has left it, even back to the API', async () => {
+    const elsewhere = 'http://elsewhere.test'
+    const client = Files.createClient({
+      apiKey: 'client-key',
+      baseUrl: API_URL,
+      headers: { Accept: 'application/x-integration', 'X-Integration': 'integration' },
+    })
+
+    const first = nock(API_URL, {
+      reqheaders: { Accept: 'application/x-integration', 'X-FilesAPI-Key': 'client-key', 'X-Integration': 'integration' },
+    })
+      .get('/api/rest/v1/api_keys')
+      .query(true)
+      .reply(302, '', { Location: `${elsewhere}/bounce` })
+    // Elsewhere, even a standard header goes with the SDK's own value, not the client's.
+    const away = nock(elsewhere, { badheaders: ['X-FilesAPI-Key', 'X-Integration'], reqheaders: { Accept: 'application/json' } })
+      .get('/bounce')
+      .reply(302, '', { Location: `${API_URL}/api/rest/v1/api_keys?per_page=1` })
+    const back = nock(API_URL, { badheaders: ['X-FilesAPI-Key', 'X-Integration'] })
+      .get('/api/rest/v1/api_keys')
+      .query(true)
+      .reply(200, [{ id: 1 }])
+
+    const keys = await client.apiKeys.list({ per_page: 1 })
+
+    expect(keys.map(key => key.id)).toEqual([1])
+    expect([first, away, back].map(scope => scope.isDone())).toEqual([true, true, true])
+  })
+
+  it('does not send a request body to another origin when a 307 redirect leads there, and fails with its status', async () => {
+    const elsewhere = 'http://elsewhere.test'
+    // The redirect's body, which says it is JSON but is not, is never parsed.
+    const api = nock(API_URL)
+      .post('/api/rest/v1/sessions', { password: 'test-password', username: 'test-user' })
+      .reply(307, 'not JSON', { 'Content-Type': 'application/json', Location: `${elsewhere}/sessions` })
+    const other = nock(elsewhere).post('/sessions').reply(200, {})
+
+    const error = await Api.sendRequest('/sessions', 'POST', { password: 'test-password', username: 'test-user' })
+      .catch(caught => caught)
+
+    expect(error).toBeInstanceOf(FilesError)
+    expect(error.code).toBe(307)
+    expect([api.isDone(), other.isDone()]).toEqual([true, false])
+    nock.cleanAll()
+  })
+
   it('handles bad gateway', async () => {
     nock(API_URL)
       .get('/api/rest/v1/api_keys')

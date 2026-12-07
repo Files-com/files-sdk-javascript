@@ -1252,6 +1252,8 @@ await user.save(); // sent with the client's settings
 
 Use the `headers` option for integration metadata. Do not put API keys, passwords, or other credentials in it. Use the SDK's API key or session settings for Files.com authentication.
 
+The SDK sends the API key or session, the Workspace and these headers only to the API's origin. A redirect to another origin gets none of them, and neither does any later redirect of the same request, even one back to the API. A redirect that would send the request body to another origin, as HTTP 307 and 308 do, is not followed: the call fails with a `FilesError` whose `code` is the redirect's status.
+
 ### Configuration and Request Options
 
 A client copies its configuration and headers, starting from SDK defaults rather than global settings. Later changes to your configuration object or the global settings do not affect it. A client without credentials does not use global credentials.

@@ -1083,7 +1083,10 @@ declare namespace Files {
   interface FetchInit {
     method: string
 
-    /** The request's headers: never the API's credentials or workspace once a redirect leads to another origin. */
+    /**
+     * The request's headers. Once a redirect leads to another origin, an API request no longer sends the API's
+     * credentials, its workspace, or the client's and the call's own headers.
+     */
     headers: HttpHeaders
 
     /**

@@ -497,6 +497,11 @@ const operationContexts = new WeakMap()
 // creating a session does.
 const requestCredential = Symbol('requestCredential')
 
+// The options of a request that Api.sendRequest makes hold, under this key, the SDK's own headers for it: Accept,
+// Accept-Language and User-Agent, as the settings give them, whatever the client's or the call's headers set. A
+// redirect to another origin sends only those, and never the request's body (see fetchWithRedirects).
+const apiRequest = Symbol('apiRequest')
+
 // The workspace a request sends as X-Files-Workspace-Id, as a string, or null when it sends none.
 const workspaceOf = workspaceId => (workspaceId !== null && workspaceId !== undefined && `${workspaceId}` !== ''
   ? `${workspaceId}`
@@ -1304,9 +1309,27 @@ const fetchWithRedirects = async (url, options, transport, progress, redirectCou
   }
 
   const staysInOrigin = new URL(url).origin === new URL(redirectUrl).origin
-  let redirectedHeaders = staysInOrigin
-    ? options.headers
-    : withoutHeaders(options.headers, FILES_AUTH_HEADERS)
+  const method = (options.method || 'GET').toUpperCase()
+  const becomesGet = response.status === 303 || ([301, 302].includes(response.status) && method === 'POST')
+
+  // An API request's body, which can hold a password, is never sent to another origin than its first request's. A
+  // redirect that would send it there again, as a 307 or 308 does, is not followed, and the request fails with the
+  // redirect's status. A chain carries the body only while each of its requests went to that first origin, which url
+  // is then on.
+  if (options[apiRequest] && options.body && !becomesGet && !staysInOrigin) {
+    await drainResponse(response, options.signal)
+    throw permanently(new errors.FilesError('Cannot follow redirect to another origin with the request body', response.status))
+  }
+
+  // Once a chain leaves the origin, its requests send neither the Files.com credentials nor, for an API request, any
+  // header but the SDK's own, even if a later redirect leads back.
+  let redirectedHeaders = options.headers
+
+  if (!staysInOrigin) {
+    redirectedHeaders = options[apiRequest]
+      ? { ...options[apiRequest] }
+      : withoutHeaders(redirectedHeaders, FILES_AUTH_HEADERS)
+  }
 
   if (!isDomainOrSubdomain(url, redirectUrl) || !isSameProtocol(url, redirectUrl)) {
     redirectedHeaders = withoutHeaders(redirectedHeaders, NODE_FETCH_SENSITIVE_HEADERS)
@@ -1317,14 +1340,12 @@ const fetchWithRedirects = async (url, options, transport, progress, redirectCou
     headers: redirectedHeaders,
   }
 
-  const method = (redirectedOptions.method || 'GET').toUpperCase()
-
   if (response.status !== 303 && redirectedOptions.body && typeof redirectedOptions.body.pipe === 'function') {
     await drainResponse(response, options.signal)
     throw permanently(new errors.FilesError('Cannot follow redirect with body being a readable stream'))
   }
 
-  if (response.status === 303 || ([301, 302].includes(response.status) && method === 'POST')) {
+  if (becomesGet) {
     redirectedOptions.method = 'GET'
     delete redirectedOptions.body
     redirectedOptions.headers = withoutHeaders(redirectedOptions.headers, ['content-length'])
@@ -2065,13 +2086,15 @@ class Api {
     const continued = isExternal ? undefined : operationContexts.get(options)
     operationContexts.delete(options)
 
-    // A client's own headers go under the call's. Files has none: getHeaders is a client's.
+    // The SDK's own headers, the only ones a redirect to another origin sends (see apiRequest).
+    const sdkHeaders = { Accept: 'application/json', ...languageHeader, 'User-Agent': config.getUserAgent() }
+
+    // A client's own headers go under the call's, and only to the API. Files has none: getHeaders is a client's.
     const headers = continued ? { ...continued.headers } : {
-      Accept: 'application/json',
-      ...languageHeader,
-      ...config.getHeaders?.(),
+      ...sdkHeaders,
+      ...(isExternal ? {} : config.getHeaders?.()),
       ...options.headers,
-      'User-Agent': config.getUserAgent(),
+      'User-Agent': sdkHeaders['User-Agent'],
     }
 
     // The credential the request sends, in its workspace, which a lockout region mismatch's routing is tied to (see
@@ -2124,6 +2147,7 @@ class Api {
     // operation's first request sent.
     const updatedOptions = {
       ...options,
+      [apiRequest]: sdkHeaders,
       headers,
       [requestCredential]: credential,
     }
