@@ -365,8 +365,9 @@ declare class User {
   readonly announcements_read?: boolean
 
   /**
-   * If true when changing authentication_method from `password` to `sso`, remove all two-factor methods. Ignored in all
-   * other cases.
+   * If true when changing authentication_method from `password` to `sso`, remove all two-factor methods; ignored in all
+   * other cases. Whenever this is true and the user has a two-factor method whose setup is complete, the request
+   * requires re-authentication.
    */
   readonly clear_2fa?: boolean
 
@@ -716,8 +717,9 @@ declare class User {
   getAnnouncementsRead(): boolean | undefined
 
   /**
-   * If true when changing authentication_method from `password` to `sso`, remove all two-factor methods. Ignored in all
-   * other cases.
+   * If true when changing authentication_method from `password` to `sso`, remove all two-factor methods; ignored in all
+   * other cases. Whenever this is true and the user has a two-factor method whose setup is complete, the request
+   * requires re-authentication.
    */
   getClear2fa(): boolean | undefined
 
@@ -1064,8 +1066,9 @@ declare class User {
   setAnnouncementsRead(value: boolean): void
 
   /**
-   * If true when changing authentication_method from `password` to `sso`, remove all two-factor methods. Ignored in all
-   * other cases.
+   * If true when changing authentication_method from `password` to `sso`, remove all two-factor methods; ignored in all
+   * other cases. Whenever this is true and the user has a two-factor method whose setup is complete, the request
+   * requires re-authentication.
    */
   setClear2fa(value: boolean): void
 
@@ -1471,8 +1474,9 @@ declare namespace User {
     announcements_read?: boolean
 
     /**
-     * If true when changing authentication_method from `password` to `sso`, remove all two-factor methods. Ignored in
-     * all other cases.
+     * If true when changing authentication_method from `password` to `sso`, remove all two-factor methods; ignored in
+     * all other cases. Whenever this is true and the user has a two-factor method whose setup is complete, the request
+     * requires re-authentication.
      */
     clear_2fa?: boolean
 
@@ -2050,8 +2054,9 @@ declare namespace User {
     workspace_id?: number
 
     /**
-     * If true when changing authentication_method from `password` to `sso`, remove all two-factor methods. Ignored in
-     * all other cases.
+     * If true when changing authentication_method from `password` to `sso`, remove all two-factor methods; ignored in
+     * all other cases. Whenever this is true and the user has a two-factor method whose setup is complete, the request
+     * requires re-authentication.
      */
     clear_2fa?: boolean
 
