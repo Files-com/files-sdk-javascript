@@ -211,7 +211,7 @@ declare class Bundle {
   /** If true, create a snapshot of this bundle's contents. */
   readonly create_snapshot?: boolean
 
-  /** If true, finalize the snapshot of this bundle's contents. Note that `create_snapshot` must also be true. */
+  /** Has no effect. A Share Link's snapshot is always finalized when the link is created. */
   readonly finalize_snapshot?: boolean
 
   /** Preview watermark image applied to all bundle items. */
@@ -406,7 +406,7 @@ declare class Bundle {
   /** If true, create a snapshot of this bundle's contents. */
   getCreateSnapshot(): boolean | undefined
 
-  /** If true, finalize the snapshot of this bundle's contents. Note that `create_snapshot` must also be true. */
+  /** Has no effect. A Share Link's snapshot is always finalized when the link is created. */
   getFinalizeSnapshot(): boolean | undefined
 
   /** Preview watermark image applied to all bundle items. */
@@ -598,7 +598,7 @@ declare class Bundle {
   /** If true, create a snapshot of this bundle's contents. */
   setCreateSnapshot(value: boolean): void
 
-  /** If true, finalize the snapshot of this bundle's contents. Note that `create_snapshot` must also be true. */
+  /** Has no effect. A Share Link's snapshot is always finalized when the link is created. */
   setFinalizeSnapshot(value: boolean): void
 
   /** Preview watermark image applied to all bundle items. */
@@ -848,7 +848,7 @@ declare namespace Bundle {
     /** If true, create a snapshot of this bundle's contents. */
     create_snapshot?: boolean
 
-    /** If true, finalize the snapshot of this bundle's contents. Note that `create_snapshot` must also be true. */
+    /** Has no effect. A Share Link's snapshot is always finalized when the link is created. */
     finalize_snapshot?: boolean
 
     /** Preview watermark image applied to all bundle items. */
@@ -951,7 +951,7 @@ declare namespace Bundle {
     /** Explicit Bundle expiration date/time. If not set, the site-wide expiration setting may apply. */
     expires_at?: Files.DateTimeString
 
-    /** If true, finalize the snapshot of this bundle's contents. Note that `create_snapshot` must also be true. */
+    /** Has no effect. A Share Link's snapshot is always finalized when the link is created. */
     finalize_snapshot?: boolean
 
     /**
@@ -1083,7 +1083,7 @@ declare namespace Bundle {
     /** Explicit Bundle expiration date/time. If not set, the site-wide expiration setting may apply. */
     expires_at?: Files.DateTimeString
 
-    /** If true, finalize the snapshot of this bundle's contents. Note that `create_snapshot` must also be true. */
+    /** Has no effect. A Share Link's snapshot is always finalized when the link is created. */
     finalize_snapshot?: boolean
 
     /** ID of the associated inbox, if available. */
