@@ -1439,8 +1439,8 @@ declare namespace AutomationVersion {
       type: 'gpg_decrypt'
 
       /** Configuration fields for this node type. */
-      config: {
-        gpg_key_id: number
+      config?: {
+        gpg_key_id?: number
 
         /**
          * A string value. Supports {{ fts }} interpolation, evaluated per item at execution time. In path fields, {{
