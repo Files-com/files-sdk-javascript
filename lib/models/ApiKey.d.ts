@@ -79,7 +79,7 @@ declare class ApiKey {
    * Both GPG file actions and every other endpoint deny them with `not-authorized/api-key-only-for-file-operations`.
    * Folder-configured GPG encryption and decryption still apply to files uploaded with a `files_only` key.
    */
-  readonly permission_set?: 'none' | 'full' | 'desktop_app' | 'sync_app' | 'office_integration' | 'mobile_app' | 'files_only' | Files.OtherString | null
+  readonly permission_set?: 'full' | 'desktop_app' | 'office_integration' | 'mobile_app' | 'files_only' | Files.OtherString | null
 
   /** If this API key represents a Desktop app, what platform was it created on? */
   readonly platform?: string | null
@@ -166,7 +166,7 @@ declare class ApiKey {
    * Both GPG file actions and every other endpoint deny them with `not-authorized/api-key-only-for-file-operations`.
    * Folder-configured GPG encryption and decryption still apply to files uploaded with a `files_only` key.
    */
-  getPermissionSet(): 'none' | 'full' | 'desktop_app' | 'sync_app' | 'office_integration' | 'mobile_app' | 'files_only' | Files.OtherString | null | undefined
+  getPermissionSet(): 'full' | 'desktop_app' | 'office_integration' | 'mobile_app' | 'files_only' | Files.OtherString | null | undefined
 
   /** If this API key represents a Desktop app, what platform was it created on? */
   getPlatform(): string | null | undefined
@@ -250,7 +250,7 @@ declare class ApiKey {
    * Both GPG file actions and every other endpoint deny them with `not-authorized/api-key-only-for-file-operations`.
    * Folder-configured GPG encryption and decryption still apply to files uploaded with a `files_only` key.
    */
-  setPermissionSet(value: 'none' | 'full' | 'desktop_app' | 'sync_app' | 'office_integration' | 'mobile_app' | 'files_only'): void
+  setPermissionSet(value: 'full' | 'desktop_app' | 'office_integration' | 'mobile_app' | 'files_only'): void
 
   /** If this API key represents a Desktop app, what platform was it created on? */
   setPlatform(value: string): void
@@ -395,7 +395,7 @@ declare namespace ApiKey {
      * `not-authorized/api-key-only-for-file-operations`. Folder-configured GPG encryption and decryption still apply to
      * files uploaded with a `files_only` key.
      */
-    permission_set?: 'none' | 'full' | 'desktop_app' | 'sync_app' | 'office_integration' | 'mobile_app' | 'files_only' | Files.OtherString | null
+    permission_set?: 'full' | 'desktop_app' | 'office_integration' | 'mobile_app' | 'files_only' | Files.OtherString | null
 
     /** If this API key represents a Desktop app, what platform was it created on? */
     platform?: string | null
@@ -521,7 +521,7 @@ declare namespace ApiKey {
      * `not-authorized/api-key-only-for-file-operations`. Folder-configured GPG encryption and decryption still apply to
      * files uploaded with a `files_only` key.
      */
-    permission_set?: 'none' | 'full' | 'desktop_app' | 'sync_app' | 'office_integration' | 'mobile_app' | 'files_only'
+    permission_set?: 'full' | 'desktop_app' | 'office_integration' | 'mobile_app' | 'files_only'
 
     /** Workspace ID for this API Key. `0` means the default workspace. */
     workspace_id?: number

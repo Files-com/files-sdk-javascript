@@ -48,7 +48,7 @@ const { Readable, Writable } = require('stream')
 const DEFINITION_SHA256 = '5d9b8eff0ef0724a68a458db77dc85784bb7d24436f104b98c2a2fe67086bbe0'
 const DEFINITION_FORMAT = 'files-api-scenarios'
 const DEFINITION_FORMAT_VERSION = 1
-const SWAGGER_SHA256 = '508702de8aad85349f2931681e543b9e555b8d80d6505026f8bab04e322d5c75'
+const SWAGGER_SHA256 = '6506b7c0f0be8093eb460e1264bd351f856e1ba74ce281488b8ff088b4319a0b'
 
 // The backend the Mock is: positions bound to another are omitted.
 const BACKEND = 'simulator'
