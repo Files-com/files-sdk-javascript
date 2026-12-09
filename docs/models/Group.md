@@ -28,9 +28,9 @@
 * `id` (int64): Group ID
 * `name` (string): Group name
 * `allowed_ips` (string): A list of allowed IPs if applicable.  Newline delimited
-* `admin_ids` (string): Comma-delimited list of user IDs who are group administrators (separated by commas)
+* `admin_ids` (string): Comma-delimited list of Group Admin user IDs. These users are also group members and are included in `user_ids`.
 * `notes` (string): Notes about this group
-* `user_ids` (string): Comma-delimited list of user IDs who belong to this group (separated by commas)
+* `user_ids` (string): Comma-delimited list of user IDs who belong to this group, including all Group Admins.
 * `usernames` (string): Comma-delimited list of usernames who belong to this group (separated by commas)
 * `ai_assistant_personality_id` (int64): AI Assistant Personality ID assigned to this Group, if any. Users in the Group inherit it unless a direct per-user or Partner assignment overrides it.
 * `ftp_permission` (boolean): If true, users in this group can use FTP to login.  This will override a false value of `ftp_permission` on the user level.
@@ -107,8 +107,8 @@ await Group.create({
 ### Parameters
 
 * `notes` (string): Group notes.
-* `user_ids` (string): A list of user ids. If sent as a string, should be comma-delimited.
-* `admin_ids` (string): A list of group admin user ids. If sent as a string, should be comma-delimited.
+* `user_ids` (string): A list of group member user IDs. Users listed in `admin_ids` are also members, even if omitted from this list. If sent as a string, use a comma-delimited list.
+* `admin_ids` (string): A list of Group Admin user IDs. Each listed user is also a group member and receives the group's access, even if omitted from `user_ids`. If sent as a string, use a comma-delimited list.
 * `ai_assistant_personality_id` (int64): AI Assistant Personality ID assigned to this Group, if any. Users in the Group inherit it unless a direct per-user or Partner assignment overrides it.
 * `ftp_permission` (boolean): If true, users in this group can use FTP to login.  This will override a false value of `ftp_permission` on the user level.
 * `sftp_permission` (boolean): If true, users in this group can use SFTP to login.  This will override a false value of `sftp_permission` on the user level.
@@ -150,8 +150,8 @@ await group.update({
 
 * `id` (int64): Required - Group ID.
 * `notes` (string): Group notes.
-* `user_ids` (string): A list of user ids. If sent as a string, should be comma-delimited.
-* `admin_ids` (string): A list of group admin user ids. If sent as a string, should be comma-delimited.
+* `user_ids` (string): A list of group member user IDs. Users listed in `admin_ids` are also members, even if omitted from this list. If sent as a string, use a comma-delimited list.
+* `admin_ids` (string): A list of Group Admin user IDs. Each listed user is also a group member and receives the group's access, even if omitted from `user_ids`. If sent as a string, use a comma-delimited list.
 * `ai_assistant_personality_id` (int64): AI Assistant Personality ID assigned to this Group, if any. Users in the Group inherit it unless a direct per-user or Partner assignment overrides it.
 * `ftp_permission` (boolean): If true, users in this group can use FTP to login.  This will override a false value of `ftp_permission` on the user level.
 * `sftp_permission` (boolean): If true, users in this group can use SFTP to login.  This will override a false value of `sftp_permission` on the user level.

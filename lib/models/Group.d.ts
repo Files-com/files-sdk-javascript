@@ -30,13 +30,13 @@ declare class Group {
   /** A list of allowed IPs if applicable.  Newline delimited */
   readonly allowed_ips?: string | null
 
-  /** Comma-delimited list of user IDs who are group administrators (separated by commas) */
+  /** Comma-delimited list of Group Admin user IDs. These users are also group members and are included in `user_ids`. */
   readonly admin_ids?: string | null
 
   /** Notes about this group */
   readonly notes?: string | null
 
-  /** Comma-delimited list of user IDs who belong to this group (separated by commas) */
+  /** Comma-delimited list of user IDs who belong to this group, including all Group Admins. */
   readonly user_ids?: string | null
 
   /** Comma-delimited list of usernames who belong to this group (separated by commas) */
@@ -111,13 +111,13 @@ declare class Group {
   /** A list of allowed IPs if applicable.  Newline delimited */
   getAllowedIps(): string | null | undefined
 
-  /** Comma-delimited list of user IDs who are group administrators (separated by commas) */
+  /** Comma-delimited list of Group Admin user IDs. These users are also group members and are included in `user_ids`. */
   getAdminIds(): string | null | undefined
 
   /** Notes about this group */
   getNotes(): string | null | undefined
 
-  /** Comma-delimited list of user IDs who belong to this group (separated by commas) */
+  /** Comma-delimited list of user IDs who belong to this group, including all Group Admins. */
   getUserIds(): string | null | undefined
 
   /** Comma-delimited list of usernames who belong to this group (separated by commas) */
@@ -192,13 +192,13 @@ declare class Group {
   /** A list of allowed IPs if applicable.  Newline delimited */
   setAllowedIps(value: string): void
 
-  /** Comma-delimited list of user IDs who are group administrators (separated by commas) */
+  /** Comma-delimited list of Group Admin user IDs. These users are also group members and are included in `user_ids`. */
   setAdminIds(value: string): void
 
   /** Notes about this group */
   setNotes(value: string): void
 
-  /** Comma-delimited list of user IDs who belong to this group (separated by commas) */
+  /** Comma-delimited list of user IDs who belong to this group, including all Group Admins. */
   setUserIds(value: string): void
 
   /** Comma-delimited list of usernames who belong to this group (separated by commas) */
@@ -321,13 +321,15 @@ declare namespace Group {
     /** A list of allowed IPs if applicable.  Newline delimited */
     allowed_ips?: string | null
 
-    /** Comma-delimited list of user IDs who are group administrators (separated by commas) */
+    /**
+     * Comma-delimited list of Group Admin user IDs. These users are also group members and are included in `user_ids`.
+     */
     admin_ids?: string | null
 
     /** Notes about this group */
     notes?: string | null
 
-    /** Comma-delimited list of user IDs who belong to this group (separated by commas) */
+    /** Comma-delimited list of user IDs who belong to this group, including all Group Admins. */
     user_ids?: string | null
 
     /** Comma-delimited list of usernames who belong to this group (separated by commas) */
@@ -439,10 +441,16 @@ declare namespace Group {
     /** Group notes. */
     notes?: string
 
-    /** A list of user ids. If sent as a string, should be comma-delimited. */
+    /**
+     * A list of group member user IDs. Users listed in `admin_ids` are also members, even if omitted from this list. If
+     * sent as a string, use a comma-delimited list.
+     */
     user_ids?: string
 
-    /** A list of group admin user ids. If sent as a string, should be comma-delimited. */
+    /**
+     * A list of Group Admin user IDs. Each listed user is also a group member and receives the group's access, even if
+     * omitted from `user_ids`. If sent as a string, use a comma-delimited list.
+     */
     admin_ids?: string
 
     /**
@@ -507,10 +515,16 @@ declare namespace Group {
     /** Group notes. */
     notes?: string
 
-    /** A list of user ids. If sent as a string, should be comma-delimited. */
+    /**
+     * A list of group member user IDs. Users listed in `admin_ids` are also members, even if omitted from this list. If
+     * sent as a string, use a comma-delimited list.
+     */
     user_ids?: string
 
-    /** A list of group admin user ids. If sent as a string, should be comma-delimited. */
+    /**
+     * A list of Group Admin user IDs. Each listed user is also a group member and receives the group's access, even if
+     * omitted from `user_ids`. If sent as a string, use a comma-delimited list.
+     */
     admin_ids?: string
 
     /**
