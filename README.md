@@ -271,6 +271,26 @@ Files.configureNetwork({
 });
 ```
 
+#### Regional Relocation
+
+When a site must be reached through another host, Files.com answers with a lockout region mismatch that names that
+host. The SDK sends the same request again to the named host, as one of its `maxNetworkRetries` retries,
+when the host is `files.com` or one of its subdomains over HTTPS on the default port. This keeps the request's
+credentials and body within Files.com. The client, or the global settings, then uses that host for later calls.
+
+Set `trustRegionHost` to approve any other HTTPS origin, such as your site's custom domain. It receives the origin
+Files.com named and the request's original origin, and approves the move by returning `true`. Set
+`followRegionMismatch: false` to handle mismatches yourself. The error's `regionMismatch` then describes the host, its
+origin and the reason it was not followed. Both settings belong to a client or to `Files.configureNetwork()`.
+
+```javascript title="Example setting"
+import Files from 'files.com/lib/Files.js';
+
+Files.configureNetwork({
+  trustRegionHost: origin => origin === 'https://files.example.com',
+});
+```
+
 ## Sort and Filter
 
 Several of the Files.com API resources have list operations that return multiple instances of the
