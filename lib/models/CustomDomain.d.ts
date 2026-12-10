@@ -47,6 +47,13 @@ declare class CustomDomain {
    */
   readonly destination?: 'site_alias' | 'public_hosting' | 's3_endpoint' | 'unassigned' | 'file_content' | Files.OtherString | null
 
+  /**
+   * Exact HTTP or HTTPS origins allowed to make cross-origin S3 requests on this custom domain. Requires destination
+   * s3_endpoint. Include nondefault ports when needed. Wildcards and null origins are not supported. An unset or empty
+   * list disables CORS.
+   */
+  readonly s3_cors_allowed_origins?: string[] | null
+
   /** Current DNS verification status. */
   readonly dns_status?: 'disabled' | 'correct' | 'no_records' | 'cname_wrong' | 'a_record' | 'caa_conflict' | Files.OtherString | null
 
@@ -97,6 +104,13 @@ declare class CustomDomain {
    */
   getDestination(): 'site_alias' | 'public_hosting' | 's3_endpoint' | 'unassigned' | 'file_content' | Files.OtherString | null | undefined
 
+  /**
+   * Exact HTTP or HTTPS origins allowed to make cross-origin S3 requests on this custom domain. Requires destination
+   * s3_endpoint. Include nondefault ports when needed. Wildcards and null origins are not supported. An unset or empty
+   * list disables CORS.
+   */
+  getS3CorsAllowedOrigins(): string[] | null | undefined
+
   /** Current DNS verification status. */
   getDnsStatus(): 'disabled' | 'correct' | 'no_records' | 'cname_wrong' | 'a_record' | 'caa_conflict' | Files.OtherString | null | undefined
 
@@ -146,6 +160,13 @@ declare class CustomDomain {
    * `public_hosting` folder behavior is deleted, and can be set manually via the API for any reason.
    */
   setDestination(value: 'site_alias' | 'public_hosting' | 's3_endpoint' | 'unassigned' | 'file_content'): void
+
+  /**
+   * Exact HTTP or HTTPS origins allowed to make cross-origin S3 requests on this custom domain. Requires destination
+   * s3_endpoint. Include nondefault ports when needed. Wildcards and null origins are not supported. An unset or empty
+   * list disables CORS.
+   */
+  setS3CorsAllowedOrigins(value: string[]): void
 
   /** Current DNS verification status. */
   setDnsStatus(value: 'disabled' | 'correct' | 'no_records' | 'cname_wrong' | 'a_record' | 'caa_conflict' | Files.OtherString): void
@@ -245,6 +266,13 @@ declare namespace CustomDomain {
      */
     destination?: 'site_alias' | 'public_hosting' | 's3_endpoint' | 'unassigned' | 'file_content' | Files.OtherString | null
 
+    /**
+     * Exact HTTP or HTTPS origins allowed to make cross-origin S3 requests on this custom domain. Requires destination
+     * s3_endpoint. Include nondefault ports when needed. Wildcards and null origins are not supported. An unset or
+     * empty list disables CORS.
+     */
+    s3_cors_allowed_origins?: string[] | null
+
     /** Current DNS verification status. */
     dns_status?: 'disabled' | 'correct' | 'no_records' | 'cname_wrong' | 'a_record' | 'caa_conflict' | Files.OtherString | null
 
@@ -310,6 +338,13 @@ declare namespace CustomDomain {
     destination?: 'site_alias' | 'public_hosting' | 's3_endpoint' | 'unassigned' | 'file_content'
 
     /**
+     * Exact HTTP or HTTPS origins allowed to make cross-origin S3 requests on this custom domain. Requires destination
+     * s3_endpoint. Include nondefault ports when needed. Wildcards and null origins are not supported. An unset or
+     * empty list disables CORS.
+     */
+    s3_cors_allowed_origins?: string[]
+
+    /**
      * Public Hosting behavior ID when this domain routes to a specific Public Hosting behavior. Preserved as historical
      * context when `destination` becomes `unassigned`.
      */
@@ -341,6 +376,13 @@ declare namespace CustomDomain {
      * when a bound `public_hosting` folder behavior is deleted, and can be set manually via the API for any reason.
      */
     destination?: 'site_alias' | 'public_hosting' | 's3_endpoint' | 'unassigned' | 'file_content'
+
+    /**
+     * Exact HTTP or HTTPS origins allowed to make cross-origin S3 requests on this custom domain. Requires destination
+     * s3_endpoint. Include nondefault ports when needed. Wildcards and null origins are not supported. An unset or
+     * empty list disables CORS.
+     */
+    s3_cors_allowed_origins?: string[]
 
     /**
      * Public Hosting behavior ID when this domain routes to a specific Public Hosting behavior. Preserved as historical
