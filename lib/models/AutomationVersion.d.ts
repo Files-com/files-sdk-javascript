@@ -257,6 +257,7 @@ declare namespace AutomationVersion {
       | AutomationVersion.Definition.NodeAgentCompute
       | AutomationVersion.Definition.NodeSetMetadata
       | AutomationVersion.Definition.NodeExtract
+      | AutomationVersion.Definition.NodeAi
       | AutomationVersion.Definition.NodeDocumentConvert
       | AutomationVersion.Definition.NodeImageConvert
       | AutomationVersion.Definition.NodeZip
@@ -1282,6 +1283,41 @@ declare namespace AutomationVersion {
       return?: boolean
     }
 
+    /** Ai node */
+    interface NodeAi {
+      /** Unique node ID within the graph. */
+      id: AutomationVersion.Definition.Slug
+
+      /** Node type. */
+      type: 'ai'
+
+      /** Configuration fields for this node type. */
+      config: {
+        model: 'claude-opus-5-5' | 'gpt-6.1-sol'
+
+        input_script: string
+
+        prompt: string
+
+        /**
+         * JSON Schema shared by all offered AI models. Use objects with all properties required and
+         * additionalProperties false, arrays, scalar types, nullable types, scalar enums, anyOf, and nonrecursive local
+         * $defs references. Other keywords are rejected when saving.
+         */
+        output_schema: {
+          [key: string]: Files.JsonValue
+        }
+
+        output_script?: string
+
+        /** Error handlers. Each item selects an error pattern and whether to continue or propagate it. */
+        on_error?: AutomationVersion.Definition.OnError
+      }
+
+      /** Whether this node's output is included in the Automation result. */
+      return?: boolean
+    }
+
     /** Document convert node */
     interface NodeDocumentConvert {
       /** Unique node ID within the graph. */
@@ -1588,6 +1624,9 @@ declare namespace AutomationVersion {
 
       /** Configuration fields for this node type. */
       config?: {
+        /** A bare Files TransformScript expression, no braces. */
+        group_by?: AutomationVersion.Definition.FtsExpression
+
         /** Error handlers. Each item selects an error pattern and whether to continue or propagate it. */
         on_error?: AutomationVersion.Definition.OnError
       }
