@@ -342,6 +342,21 @@ class FilesClient {
     })
   }
 
+  get automationFormFillerPreviews() {
+    return resource(this, 'automationFormFillerPreviews', () => {
+      const AutomationFormFillerPreview = require('./models/AutomationFormFillerPreview.js').default
+
+      return {
+        create: (params = {}, options = {}) =>
+          AutomationFormFillerPreview.create(params, withClient(this, options)),
+        find: (id, params = {}, options = {}) =>
+          AutomationFormFillerPreview.find(id, params, withClient(this, options)),
+        get: (id, params = {}, options = {}) =>
+          AutomationFormFillerPreview.get(id, params, withClient(this, options)),
+      }
+    })
+  }
+
   get automationLogs() {
     return resource(this, 'automationLogs', () => {
       const AutomationLog = require('./models/AutomationLog.js').default

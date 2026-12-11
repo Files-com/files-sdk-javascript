@@ -1523,6 +1523,7 @@ declare namespace Automation {
       | Automation.Definition.NodeSetMetadata
       | Automation.Definition.NodeExtract
       | Automation.Definition.NodeAi
+      | Automation.Definition.NodeFormFiller
       | Automation.Definition.NodeDocumentConvert
       | Automation.Definition.NodeImageConvert
       | Automation.Definition.NodeZip
@@ -2574,6 +2575,43 @@ declare namespace Automation {
         }
 
         output_script?: string
+
+        /** Error handlers. Each item selects an error pattern and whether to continue or propagate it. */
+        on_error?: Automation.Definition.OnError
+      }
+
+      /** Whether this node's output is included in the Automation result. */
+      return?: boolean
+    }
+
+    /** Form filler node */
+    interface NodeFormFiller {
+      /** Unique node ID within the graph. */
+      id: Automation.Definition.Slug
+
+      /** Node type. */
+      type: 'form_filler'
+
+      /** Configuration fields for this node type. */
+      config: {
+        template_file: string
+
+        mapping_script?: string
+
+        /**
+         * A string value. Supports {{ fts }} interpolation, evaluated per item at execution time. In path fields, {{
+         * fts }} supplies one file or folder name; {{{ fts }}} supplies a path fragment.
+         */
+        destination: Automation.Definition.TemplateString
+
+        /** @defaultValue false */
+        overwrite_files?: boolean
+
+        /** @defaultValue false */
+        flatten_pdf?: boolean
+
+        /** @defaultValue false */
+        shrink_pdf_text?: boolean
 
         /** Error handlers. Each item selects an error pattern and whether to continue or propagate it. */
         on_error?: Automation.Definition.OnError

@@ -13,6 +13,7 @@ import As2IncomingMessage from './models/As2IncomingMessage'
 import As2OutgoingMessage from './models/As2OutgoingMessage'
 import As2Partner from './models/As2Partner'
 import As2Station from './models/As2Station'
+import AutomationFormFillerPreview from './models/AutomationFormFillerPreview'
 import AutomationLog from './models/AutomationLog'
 import AutomationRun from './models/AutomationRun'
 import AutomationVersion from './models/AutomationVersion'
@@ -243,6 +244,9 @@ declare class FilesClient {
 
   /** `As2Station`'s static methods, made with this client's settings. */
   readonly as2Stations: Pick<typeof As2Station, 'all' | 'create' | 'find' | 'get' | 'list' | 'listIterator'>
+
+  /** `AutomationFormFillerPreview`'s static methods, made with this client's settings. */
+  readonly automationFormFillerPreviews: Pick<typeof AutomationFormFillerPreview, 'create' | 'find' | 'get'>
 
   /** `AutomationLog`'s static methods, made with this client's settings. */
   readonly automationLogs: Pick<typeof AutomationLog, 'all' | 'list' | 'listIterator'>
