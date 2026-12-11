@@ -45,6 +45,12 @@ declare class PublicKey {
   /** Public key fingerprint (SHA256) */
   readonly fingerprint_sha256?: string | null
 
+  /** SSH public key type. Not available while a key is being generated or if the key cannot be parsed. */
+  readonly key_type?: string | null
+
+  /** SSH public key size in bits. Not available while a key is being generated or if the key cannot be parsed. */
+  readonly key_size?: number | null
+
   /** Only returned when generating keys. Can be invalid, not_generated, generating, complete */
   readonly status?: 'error' | 'not_set' | 'to_be_generated' | 'generating' | 'complete' | Files.OtherString | null
 
@@ -110,6 +116,12 @@ declare class PublicKey {
   /** Public key fingerprint (SHA256) */
   getFingerprintSha256(): string | null | undefined
 
+  /** SSH public key type. Not available while a key is being generated or if the key cannot be parsed. */
+  getKeyType(): string | null | undefined
+
+  /** SSH public key size in bits. Not available while a key is being generated or if the key cannot be parsed. */
+  getKeySize(): number | null | undefined
+
   /** Only returned when generating keys. Can be invalid, not_generated, generating, complete */
   getStatus(): 'error' | 'not_set' | 'to_be_generated' | 'generating' | 'complete' | Files.OtherString | null | undefined
 
@@ -171,6 +183,12 @@ declare class PublicKey {
 
   /** Public key fingerprint (SHA256) */
   setFingerprintSha256(value: string): void
+
+  /** SSH public key type. Not available while a key is being generated or if the key cannot be parsed. */
+  setKeyType(value: string): void
+
+  /** SSH public key size in bits. Not available while a key is being generated or if the key cannot be parsed. */
+  setKeySize(value: number): void
 
   /** Only returned when generating keys. Can be invalid, not_generated, generating, complete */
   setStatus(value: 'error' | 'not_set' | 'to_be_generated' | 'generating' | 'complete' | Files.OtherString): void
@@ -284,6 +302,12 @@ declare namespace PublicKey {
 
     /** Public key fingerprint (SHA256) */
     fingerprint_sha256?: string | null
+
+    /** SSH public key type. Not available while a key is being generated or if the key cannot be parsed. */
+    key_type?: string | null
+
+    /** SSH public key size in bits. Not available while a key is being generated or if the key cannot be parsed. */
+    key_size?: number | null
 
     /** Only returned when generating keys. Can be invalid, not_generated, generating, complete */
     status?: 'error' | 'not_set' | 'to_be_generated' | 'generating' | 'complete' | Files.OtherString | null

@@ -117,6 +117,22 @@ class PublicKey {
     exposeAttributes(this, ['fingerprint_sha256'])
   }
 
+  // string # SSH public key type. Not available while a key is being generated or if the key cannot be parsed.
+  getKeyType = () => this.attributes.key_type
+
+  setKeyType = value => {
+    this.attributes.key_type = value
+    exposeAttributes(this, ['key_type'])
+  }
+
+  // int64 # SSH public key size in bits. Not available while a key is being generated or if the key cannot be parsed.
+  getKeySize = () => this.attributes.key_size
+
+  setKeySize = value => {
+    this.attributes.key_size = value
+    exposeAttributes(this, ['key_size'])
+  }
+
   // string # Only returned when generating keys. Can be invalid, not_generated, generating, complete
   getStatus = () => this.attributes.status
 
