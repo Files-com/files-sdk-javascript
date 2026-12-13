@@ -499,7 +499,7 @@ declare namespace ChildSiteManagementPolicy {
      */
     integration_centric_remote_server_admin_access?: 'always_visible' | 'never_visible' | 'user_choice_default_visible' | 'user_choice_default_personal' | null
 
-    /** Session expiry in minutes */
+    /** Session expiry in minutes, from 15 to 10080. Set to null to use the default. */
     session_expiry_minutes?: number | null
 
     /**

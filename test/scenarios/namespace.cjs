@@ -29,7 +29,7 @@ const SCENARIO = 'files.owned-folder-namespace'
 const DEFINITION_SHA256 = '5d9b8eff0ef0724a68a458db77dc85784bb7d24436f104b98c2a2fe67086bbe0'
 const DEFINITION_FORMAT = 'files-api-scenarios'
 const DEFINITION_FORMAT_VERSION = 1
-const SWAGGER_SHA256 = '0985ccf6c3c10b67796cd7b0fc33e11f7b3b55f462b035a6f97ba97091e02895'
+const SWAGGER_SHA256 = '3c1e02c5d4acd20b1681cc40965a4a5dc3e9e2adcf5e02bde358ec498e412eec'
 
 // The backend the Mock is: positions bound to another are omitted.
 const BACKEND = 'simulator'

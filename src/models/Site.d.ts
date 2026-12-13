@@ -627,7 +627,7 @@ declare class Site {
   /** SMTP server username */
   readonly smtp_username?: string | null
 
-  /** Session expiry in minutes */
+  /** Session expiry in minutes, from 15 to 10080. Set to null to use the default. */
   readonly session_expiry_minutes?: number | null
 
   /** Allow snapshot share links creation */
@@ -1317,7 +1317,7 @@ declare class Site {
   /** SMTP server username */
   getSmtpUsername(): string | null | undefined
 
-  /** Session expiry in minutes */
+  /** Session expiry in minutes, from 15 to 10080. Set to null to use the default. */
   getSessionExpiryMinutes(): number | null | undefined
 
   /** Allow snapshot share links creation */
@@ -2025,7 +2025,7 @@ declare namespace Site {
     /** SMTP server username */
     smtp_username?: string | null
 
-    /** Session expiry in minutes */
+    /** Session expiry in minutes, from 15 to 10080. Set to null to use the default. */
     session_expiry_minutes?: number | null
 
     /** Allow snapshot share links creation */
@@ -2315,7 +2315,7 @@ declare namespace Site {
      */
     integration_centric_remote_server_admin_access?: string
 
-    /** Session expiry in minutes */
+    /** Session expiry in minutes, from 15 to 10080. Set to null to use the default. */
     session_expiry_minutes?: number
 
     /**
