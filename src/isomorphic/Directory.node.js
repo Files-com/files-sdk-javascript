@@ -5,7 +5,8 @@ import { FilesError, InvalidParameterError } from '../Errors'
 
 // The local half of File.uploadDirectory() and File.downloadDirectory(), Node.js only (package.json's browser field
 // leaves it out of a browser bundle): reading a local folder before anything of it is uploaded, and making a
-// downloaded folder's folders and files, each only where nothing is yet.
+// downloaded folder's folders and files, each only where nothing is yet. It also checks the local destination of
+// file.downloadToFile() and File.downloadDirectory() before either asks for anything.
 
 // How a folder's names are taken, the same on every platform: by their UTF-16 code units, as JavaScript compares
 // strings.
@@ -73,8 +74,9 @@ export const planUpload = async (sourceDirectoryPath, stopIfAborted = () => {}) 
 // is missing.
 export const makeFolder = folderPath => fs.promises.mkdir(folderPath)
 
-// The names Windows gives a device, whatever extension, after any spaces, follows them.
-const WINDOWS_DEVICE = /^(aux|con|conin\$|conout\$|nul|prn|com[0-9¹²³]|lpt[0-9¹²³]) *(\..*)?$/i
+// A name Windows reserves for a device, in any case, with any spaces after it, then anything after a dot or a colon,
+// such as the extension in NUL.txt. The same pattern is in every Files.com SDK.
+const WINDOWS_DEVICE = /^(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:COM|LPT)[0-9¹²³]) *([.:].*)?$/is
 
 // Whether name, an entry's name as the API listed it, can be a local folder's entry as it is on platform: not empty,
 // '.' or '..', and holding no slash, backslash or NUL, so that the entry cannot be written anywhere but in its own
@@ -95,6 +97,22 @@ const isSafeName = (name, platform) => {
   return !control && !/[<>:"|?*]/.test(name) && !/[ .]$/.test(name) && !WINDOWS_DEVICE.test(name)
 }
 
+// Refuses destinationPath, the local file or folder a download writes, with an InvalidParameterError when the platform
+// is Windows and its last component, after a drive, a slash or a backslash, trailing ones dropped, is a device's name
+// (see WINDOWS_DEVICE): Windows opens that device for it, so a download there writes no file. A download checks it
+// before anything is asked for, opened or made.
+export const checkDestinationName = (destinationPath, platform) => {
+  if (platform !== 'win32' || typeof destinationPath !== 'string') {
+    return
+  }
+
+  const lastComponent = path.win32.basename(destinationPath)
+
+  if (WINDOWS_DEVICE.test(lastComponent)) {
+    throw new InvalidParameterError(`Bad parameter: "${destinationPath}" is not a valid file name on this computer: Windows reserves "${lastComponent}" for a device`)
+  }
+}
+
 // The local path of name within localFolder, a folder of a download under destinationRoot, refusing with a FilesError a
 // name that could not be written there as it is on this platform (see isSafeName), before anything is opened for it,
 // or would lead outside destinationRoot: a path relative to it that is its parent, or begins with its parent's
@@ -105,7 +123,7 @@ export const localPathOf = (destinationRoot, localFolder, name) => {
   const outside = relative === '..' || relative.startsWith(`..${path.sep}`)
 
   if (!isSafeName(`${name}`, process.platform) || relative === '' || outside || path.isAbsolute(relative)) {
-    throw new FilesError(`The API listed an entry named ${JSON.stringify(`${name}`)}, which cannot be downloaded as it is into ${destinationRoot}`)
+    throw new FilesError(`The remote name ${JSON.stringify(`${name}`)} is not a valid file name on this computer`)
   }
 
   return localPath

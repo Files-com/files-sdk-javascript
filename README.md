@@ -1675,7 +1675,7 @@ const downloaded = await client.files.downloadDirectory('reports/2026', 'copies/
 
 ### Folder Destinations
 
-Folder transfers create a new destination. An upload stops if the API reports `processing-failure/destination-exists`. A download creates its local folder without `recursive`, failing with `EEXIST` if anything occupies the path or `ENOENT` if the parent is missing. Transfers do not merge into an existing destination. After failure, the created folder and its contents remain.
+Folder transfers create a new destination. An upload stops if the API reports `processing-failure/destination-exists`. A download creates its local folder without `recursive`, failing with `EEXIST` if anything occupies the path or `ENOENT` if the parent is missing. On Windows, a download refuses a local folder whose last component is a device name, such as `NUL` or `CON.txt`, with `InvalidParameterError` before sending any request. Transfers do not merge into an existing destination. After failure, the created folder and its contents remain.
 
 ### Folder Contents
 

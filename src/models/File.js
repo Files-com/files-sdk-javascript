@@ -572,11 +572,15 @@ class File {
     const signal = options?.signal
     const { TransferJob } = require('../Transfer.js')
     const Folder = require('./Folder.js').default
-    const { localPathOf, makeFolder, openNewFile } = require('../isomorphic/Directory.node.js')
+    const {
+      checkDestinationName, localPathOf, makeFolder, openNewFile,
+    } = require('../isomorphic/Directory.node.js')
+
     const requestOptions = File._directoryRequestOptions(options)
     const downloadOptions = File._directoryDownloadOptions(options, options?.job ?? new TransferJob())
     const result = { bytes: 0, directories: [], files: [] }
 
+    checkDestinationName(destination, process.platform)
     File._stopIfAborted(signal)
     const described = await File.find(root, {}, requestOptions)
 
@@ -688,6 +692,9 @@ class File {
       throw new errors.NotImplementedError('Disk file downloads are only available in a NodeJS environment')
     }
 
+    const { checkDestinationName } = require('../isomorphic/Directory.node.js')
+
+    checkDestinationName(destinationPath, process.platform)
     const downloadUri = this.getDownloadUri()
 
     if (!downloadUri) {

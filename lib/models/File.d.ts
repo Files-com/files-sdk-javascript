@@ -1105,7 +1105,9 @@ interface File {
    * it was. Resolves once every byte has been written, every request has
    * closed and the file is closed, without flushing it to storage. Rejects when the download fails, leaving the file
    * incomplete; for a first response other than 200, with an error whose `status` is that status, and none of its body
-   * written. Rejects with an `EmptyPropertyError` when this object has no `download_uri`.
+   * written. Rejects with an `EmptyPropertyError` when this object has no `download_uri`. On Windows, rejects with an
+   * `InvalidParameterError`, before anything is asked for or opened, when the last component of `destinationPath` is a
+   * device's name, such as `NUL` or `CON.txt`.
    *
    * Node.js only: in a browser, rejects with a `NotImplementedError`.
    */
@@ -1316,6 +1318,8 @@ declare namespace File {
    *   way, empty ones included, and each file is a new file opened exclusively (`'wx'`), so that nothing already there,
    *   a symbolic link included, is replaced or followed: two entries of one local name, such as on a disk that ignores
    *   case, fail with `EEXIST`. Nothing guards against another process replacing one of its local folders meanwhile.
+   *   On Windows, a `destinationDirectoryPath` whose last component is a device's name, such as `NUL` or `CON.txt`, is
+   *   refused with an `InvalidParameterError` before anything is asked for or made.
    * - **Each folder's listing** (`GET /folders/{path}`, every page) is taken whole, and its entries made in the order
    *   listed, a folder before what is inside it. An entry not directly inside its folder, or whose name could not be a
    *   local entry as it is (empty, `.`, `..`, or holding a slash, backslash or NUL), fails the download with a

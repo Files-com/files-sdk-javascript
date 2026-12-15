@@ -12,7 +12,7 @@ import { promisify } from 'util'
 import crossFetch from 'cross-fetch'
 
 import Api from '../lib/Api'
-import { FilesError } from '../lib/Errors'
+import { FilesError, InvalidParameterError } from '../lib/Errors'
 import Files from '../lib/Files'
 import FilesClient from '../lib/FilesClient'
 import { LogLevel } from '../lib/Logger'
@@ -167,6 +167,19 @@ const trackOpenedFiles = () => {
   })
 
   return opened
+}
+
+// Runs act with the platform taken to be platform, as process.platform gives it to the SDK, and then as it was. It
+// chooses which platform's rules for names the SDK keeps; the test still runs on the system running it.
+const onPlatform = async (platform, act) => {
+  const actual = Object.getOwnPropertyDescriptor(process, 'platform')
+  Object.defineProperty(process, 'platform', { configurable: true, enumerable: true, value: platform })
+
+  try {
+    return await act()
+  } finally {
+    Object.defineProperty(process, 'platform', actual)
+  }
 }
 
 const writableWithThrowingClose = write => {
@@ -818,10 +831,22 @@ describe('File downloads', () => {
       expect(error.code).toBe('ERR_INVALID_URL')
     })
 
-    it('rejects with the error from opening the destination', async () => {
+    // With the platform taken to be Windows, a destination whose last component is a device's name is refused before
+    // anything is asked for or opened.
+    it('rejects with the error from opening the destination, and on Windows refuses a device\'s name before asking for or opening anything', async () => {
       const error = await failureOf(downloadableFile('/complete').downloadToFile(directory))
 
       expect(error.code).toBe('EISDIR')
+
+      const opened = trackOpenedFiles()
+      const device = path.join(directory, 'NUL.bin')
+      const deviceError = await onPlatform('win32', () => failureOf(downloadableFile('/complete').downloadToFile(device)))
+
+      expect(deviceError).toBeInstanceOf(InvalidParameterError)
+      expect(deviceError.message).toBe(`Bad parameter: "${device}" is not a valid file name on this computer: Windows reserves "NUL.bin" for a device`)
+      expect(opened).toEqual([])
+      expect(served).toEqual([])
+      expect(fs.existsSync(device)).toBe(false)
     })
 
     it('rejects with the status of a response other than 200, writing none of its body', async () => {
@@ -3328,7 +3353,9 @@ describe('File downloads', () => {
       ])
     })
 
-    it('fails with EEXIST, listing nothing, when its local folder already exists, leaving what is in it as it was', async () => {
+    // With the platform taken to be Windows, a local folder whose last component is a device's name, after any trailing
+    // separator, is refused before anything is asked for or made.
+    it('fails with EEXIST, listing nothing, when its local folder already exists, and on Windows refuses one named as a device before asking for anything, leaving what is there as it was', async () => {
       const requests = []
       const destination = path.join(directory, 'tree-existing')
       fs.mkdirSync(destination)
@@ -3339,6 +3366,14 @@ describe('File downloads', () => {
 
       expect(error.code).toBe('EEXIST')
       expect(fs.readFileSync(path.join(destination, 'a.bin'), 'utf8')).toBe('sentinel')
+      expect(requests).toEqual(['GET /api/rest/v1/file_actions/metadata/reports/tree key'])
+
+      const device = `${path.join(destination, 'COM¹')}${path.sep}`
+      const { error: deviceError } = await onPlatform('win32', () => withinDeadline(downloadOutcomeOf(client.files.downloadDirectory('reports/tree', device)), 'the download'))
+
+      expect(deviceError).toBeInstanceOf(InvalidParameterError)
+      expect(deviceError.message).toBe(`Bad parameter: "${device}" is not a valid file name on this computer: Windows reserves "COM¹" for a device`)
+      expect(fs.readdirSync(destination)).toEqual(['a.bin'])
       expect(requests).toEqual(['GET /api/rest/v1/file_actions/metadata/reports/tree key'])
     })
 
@@ -3390,19 +3425,6 @@ describe('File downloads', () => {
       expect(fs.existsSync(path.join(directory, 'report'))).toBe(false)
     })
 
-    // Runs act with the platform taken to be platform, as process.platform gives it to the SDK, and then as it was. It
-    // chooses which platform's rules for names the SDK keeps; the test still runs on the system running it.
-    const onPlatform = async (platform, act) => {
-      const actual = Object.getOwnPropertyDescriptor(process, 'platform')
-      Object.defineProperty(process, 'platform', { configurable: true, enumerable: true, value: platform })
-
-      try {
-        return await act()
-      } finally {
-        Object.defineProperty(process, 'platform', actual)
-      }
-    }
-
     // Windows gives some names a meaning of their own: a colon names an NTFS alternate data stream of another file, a
     // trailing dot or space is dropped, a device's name, such as CON, is that device whatever its extension, and some
     // characters it does not allow at all. With the platform taken to be Windows, such a listed name is refused before
@@ -3447,14 +3469,14 @@ describe('File downloads', () => {
     })
 
     // Elsewhere, the names Windows refuses are names like any other: each is downloaded as it is listed, exactly, in its
-    // own folder. The platform is taken to be Linux; on Windows itself, where writing such a name would give it the
-    // meaning Windows gives it, this does not run.
+    // own folder, into a local folder named as Windows names a device. The platform is taken to be Linux; on Windows
+    // itself, where writing such a name would give it the meaning Windows gives it, this does not run.
     const notOnWindows = process.platform === 'win32' ? it.skip : it
 
-    notOnWindows('downloads names Windows refuses as they are listed when the platform is not Windows', async () => {
+    notOnWindows('downloads names Windows refuses as they are listed, into a folder named as a Windows device, when the platform is not Windows', async () => {
       const names = ['a.bin:hidden', 'con.txt', 'report.']
       const requests = []
-      const destination = path.join(directory, 'tree-posix-names')
+      const destination = path.join(directory, 'con')
       const client = treeClient({ 'reports/tree': 'directory', ...Object.fromEntries(names.map(name => [`reports/tree/${name}`, '/complete'])) }, requests)
 
       const result = await onPlatform('linux', () => withinDeadline(client.files.downloadDirectory('reports/tree', destination), 'the download'))
