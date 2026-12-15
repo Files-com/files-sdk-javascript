@@ -114,6 +114,22 @@ class GpgKey {
     exposeAttributes(this, ['user_id'])
   }
 
+  // string # Key generation status. Only returned for generated keys.
+  getStatus = () => this.attributes.status
+
+  setStatus = value => {
+    this.attributes.status = value
+    exposeAttributes(this, ['status'])
+  }
+
+  // string # Key generation error message. Only returned for generated keys.
+  getStatusMessage = () => this.attributes.status_message
+
+  setStatusMessage = value => {
+    this.attributes.status_message = value
+    exposeAttributes(this, ['status_message'])
+  }
+
   // string # MD5 hash of the GPG public key
   getPublicKeyMd5 = () => this.attributes.public_key_md5
 
@@ -208,6 +224,14 @@ class GpgKey {
   setGenerateEmail = value => {
     this.attributes.generate_email = value
     exposeAttributes(this, ['generate_email'])
+  }
+
+  // string # Type of key pair to generate. `rsa` is an RSA-4096 key pair and is the default. `gnupg_hybrid` is a GnuPG post-quantum key pair with an ML-KEM hybrid encryption subkey. `rfc9980` is an RFC 9980 post-quantum key pair with an ML-KEM-768+X25519 encryption subkey. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
+  getGenerateKeyType = () => this.attributes.generate_key_type
+
+  setGenerateKeyType = value => {
+    this.attributes.generate_key_type = value
+    exposeAttributes(this, ['generate_key_type'])
   }
 
   // Parameters:
@@ -383,6 +407,7 @@ class GpgKey {
   //   generate_keypair - boolean - If true, generate a new GPG key pair. Can not be used with `public_key`/`private_key`
   //   generate_full_name - string - Full name of the key owner. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
   //   generate_email - string - Email address of the key owner. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
+  //   generate_key_type - string - Type of key pair to generate. `rsa` is an RSA-4096 key pair and is the default. `gnupg_hybrid` is a GnuPG post-quantum key pair with an ML-KEM hybrid encryption subkey. `rfc9980` is an RFC 9980 post-quantum key pair with an ML-KEM-768+X25519 encryption subkey. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
   static create = async (params = {}, options = {}) => {
     if (!params.name) {
       throw new errors.MissingParameterError('Parameter missing: name')
@@ -430,6 +455,10 @@ class GpgKey {
 
     if (params.generate_email !== undefined && params.generate_email !== null && !isString(params.generate_email)) {
       throw new errors.InvalidParameterError(`Bad parameter: generate_email must be of type String, received ${getType(params.generate_email)}`)
+    }
+
+    if (params.generate_key_type !== undefined && params.generate_key_type !== null && !isString(params.generate_key_type)) {
+      throw new errors.InvalidParameterError(`Bad parameter: generate_key_type must be of type String, received ${getType(params.generate_key_type)}`)
     }
 
     const response = await Api.sendRequest('/gpg_keys', 'POST', params, options)

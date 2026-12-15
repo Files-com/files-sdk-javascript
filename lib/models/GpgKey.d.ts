@@ -45,6 +45,12 @@ declare class GpgKey {
   /** User ID who owns this GPG Key, if applicable. */
   readonly user_id?: number | null
 
+  /** Key generation status. Only returned for generated keys. */
+  readonly status?: 'error' | 'not_set' | 'to_be_generated' | 'generating' | 'complete' | Files.OtherString | null
+
+  /** Key generation error message. Only returned for generated keys. */
+  readonly status_message?: string | null
+
   /** MD5 hash of the GPG public key */
   readonly public_key_md5?: string | null
 
@@ -83,6 +89,14 @@ declare class GpgKey {
    */
   readonly generate_email?: string
 
+  /**
+   * Type of key pair to generate. `rsa` is an RSA-4096 key pair and is the default. `gnupg_hybrid` is a GnuPG
+   * post-quantum key pair with an ML-KEM hybrid encryption subkey. `rfc9980` is an RFC 9980 post-quantum key pair with
+   * an ML-KEM-768+X25519 encryption subkey. Used for the generation of the key. Will be ignored if `generate_keypair`
+   * is false.
+   */
+  readonly generate_key_type?: 'rsa' | 'gnupg_hybrid' | 'rfc9980'
+
   /** GPG key ID. */
   getId(): number | null | undefined
 
@@ -103,6 +117,12 @@ declare class GpgKey {
 
   /** User ID who owns this GPG Key, if applicable. */
   getUserId(): number | null | undefined
+
+  /** Key generation status. Only returned for generated keys. */
+  getStatus(): 'error' | 'not_set' | 'to_be_generated' | 'generating' | 'complete' | Files.OtherString | null | undefined
+
+  /** Key generation error message. Only returned for generated keys. */
+  getStatusMessage(): string | null | undefined
 
   /** MD5 hash of the GPG public key */
   getPublicKeyMd5(): string | null | undefined
@@ -142,6 +162,14 @@ declare class GpgKey {
    */
   getGenerateEmail(): string | undefined
 
+  /**
+   * Type of key pair to generate. `rsa` is an RSA-4096 key pair and is the default. `gnupg_hybrid` is a GnuPG
+   * post-quantum key pair with an ML-KEM hybrid encryption subkey. `rfc9980` is an RFC 9980 post-quantum key pair with
+   * an ML-KEM-768+X25519 encryption subkey. Used for the generation of the key. Will be ignored if `generate_keypair`
+   * is false.
+   */
+  getGenerateKeyType(): 'rsa' | 'gnupg_hybrid' | 'rfc9980' | undefined
+
   /** GPG key ID. */
   setId(value: number): void
 
@@ -162,6 +190,12 @@ declare class GpgKey {
 
   /** User ID who owns this GPG Key, if applicable. */
   setUserId(value: number): void
+
+  /** Key generation status. Only returned for generated keys. */
+  setStatus(value: 'error' | 'not_set' | 'to_be_generated' | 'generating' | 'complete' | Files.OtherString): void
+
+  /** Key generation error message. Only returned for generated keys. */
+  setStatusMessage(value: string): void
 
   /** MD5 hash of the GPG public key */
   setPublicKeyMd5(value: string): void
@@ -200,6 +234,14 @@ declare class GpgKey {
    * Email address of the key owner. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
    */
   setGenerateEmail(value: string): void
+
+  /**
+   * Type of key pair to generate. `rsa` is an RSA-4096 key pair and is the default. `gnupg_hybrid` is a GnuPG
+   * post-quantum key pair with an ML-KEM hybrid encryption subkey. `rfc9980` is an RFC 9980 post-quantum key pair with
+   * an ML-KEM-768+X25519 encryption subkey. Used for the generation of the key. Will be ignored if `generate_keypair`
+   * is false.
+   */
+  setGenerateKeyType(value: 'rsa' | 'gnupg_hybrid' | 'rfc9980'): void
 
   /** Update GPG Key */
   update(params?: GpgKey.UpdateParams): Promise<this>
@@ -270,6 +312,12 @@ declare namespace GpgKey {
     /** User ID who owns this GPG Key, if applicable. */
     user_id?: number | null
 
+    /** Key generation status. Only returned for generated keys. */
+    status?: 'error' | 'not_set' | 'to_be_generated' | 'generating' | 'complete' | Files.OtherString | null
+
+    /** Key generation error message. Only returned for generated keys. */
+    status_message?: string | null
+
     /** MD5 hash of the GPG public key */
     public_key_md5?: string | null
 
@@ -312,6 +360,14 @@ declare namespace GpgKey {
      * false.
      */
     generate_email?: string
+
+    /**
+     * Type of key pair to generate. `rsa` is an RSA-4096 key pair and is the default. `gnupg_hybrid` is a GnuPG
+     * post-quantum key pair with an ML-KEM hybrid encryption subkey. `rfc9980` is an RFC 9980 post-quantum key pair
+     * with an ML-KEM-768+X25519 encryption subkey. Used for the generation of the key. Will be ignored if
+     * `generate_keypair` is false.
+     */
+    generate_key_type?: 'rsa' | 'gnupg_hybrid' | 'rfc9980'
   }
 
   interface ListParams {
@@ -406,6 +462,14 @@ declare namespace GpgKey {
      * false.
      */
     generate_email?: string
+
+    /**
+     * Type of key pair to generate. `rsa` is an RSA-4096 key pair and is the default. `gnupg_hybrid` is a GnuPG
+     * post-quantum key pair with an ML-KEM hybrid encryption subkey. `rfc9980` is an RFC 9980 post-quantum key pair
+     * with an ML-KEM-768+X25519 encryption subkey. Used for the generation of the key. Will be ignored if
+     * `generate_keypair` is false.
+     */
+    generate_key_type?: 'rsa' | 'gnupg_hybrid' | 'rfc9980'
   }
 
   interface UpdateParams {
