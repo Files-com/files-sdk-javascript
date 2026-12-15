@@ -6,7 +6,7 @@ import { defaultUserAgentOf } from './UserAgent'
 import { isObject } from './utils'
 
 const endpointPrefix = '/api/rest/v1'
-const version = '2.0.86'
+const version = '2.0.87'
 
 // The SDK's declared defaults for the settings of a request, its logging included. The global settings start from them,
 // and so does every client, from new FilesClient() or Files.createClient(), whatever the global settings have become
@@ -85,6 +85,13 @@ const checkFetch = value => {
   }
 }
 
+const logLevels = Object.values(LogLevel)
+const checkLogLevel = value => {
+  if (!logLevels.includes(value)) {
+    throw new ConfigurationError('logLevel must be one of the LogLevel values')
+  }
+}
+
 class Files {
   // A client with Files.com settings of its own: the same as new FilesClient(config).
   static createClient = (config = {}) => new FilesClient(config)
@@ -119,7 +126,10 @@ class Files {
     // As Files.configureNetwork() does, a setting given as undefined keeps its default. The application logger, like a
     // header value, is kept as given, not copied.
     const given = Object.fromEntries(Object.entries(config).filter(([, value]) => value !== undefined))
-    return { ...defaults, ...given, headers: config.headers }
+    const clientSettings = { ...defaults, ...given, headers: config.headers }
+
+    checkLogLevel(clientSettings.logLevel)
+    return clientSettings
   }
 
   // The global settings as they are now, every one of them, as a client of their own that later changes to them do not
@@ -174,7 +184,10 @@ class Files {
 
   static getEndpointPrefix = () => endpointPrefix
 
-  static setLogLevel = value => { logLevel = value }
+  static setLogLevel = value => {
+    checkLogLevel(value)
+    logLevel = value
+  }
 
   static getLogLevel = () => logLevel
 
