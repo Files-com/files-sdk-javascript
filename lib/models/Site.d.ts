@@ -319,6 +319,13 @@ declare class Site {
   /** Main email for this site */
   readonly email?: string | null
 
+  /**
+   * Allow the legacy ExaVault v1.2 and v2.0 APIs across all Workspaces. Only Files.com can enable them. Site
+   * Administrators can disable them permanently; once disabled, nobody can re-enable them. New sites default to
+   * disabled.
+   */
+  readonly exavault_api_available?: boolean | null
+
   /** Are FedRAMP security restrictions enabled for this site? */
   readonly fedramp?: boolean | null
 
@@ -1008,6 +1015,13 @@ declare class Site {
 
   /** Main email for this site */
   getEmail(): string | null | undefined
+
+  /**
+   * Allow the legacy ExaVault v1.2 and v2.0 APIs across all Workspaces. Only Files.com can enable them. Site
+   * Administrators can disable them permanently; once disabled, nobody can re-enable them. New sites default to
+   * disabled.
+   */
+  getExavaultApiAvailable(): boolean | null | undefined
 
   /** Are FedRAMP security restrictions enabled for this site? */
   getFedramp(): boolean | null | undefined
@@ -1718,6 +1732,13 @@ declare namespace Site {
 
     /** Main email for this site */
     email?: string | null
+
+    /**
+     * Allow the legacy ExaVault v1.2 and v2.0 APIs across all Workspaces. Only Files.com can enable them. Site
+     * Administrators can disable them permanently; once disabled, nobody can re-enable them. New sites default to
+     * disabled.
+     */
+    exavault_api_available?: boolean | null
 
     /** Are FedRAMP security restrictions enabled for this site? */
     fedramp?: boolean | null
@@ -2564,6 +2585,13 @@ declare namespace Site {
 
     /** Show log in link in user notifications? */
     show_user_notifications_log_in_link?: boolean
+
+    /**
+     * Allow the legacy ExaVault v1.2 and v2.0 APIs across all Workspaces. Only Files.com can enable them. Site
+     * Administrators can disable them permanently; once disabled, nobody can re-enable them. New sites default to
+     * disabled.
+     */
+    exavault_api_available?: boolean
 
     /** Sftp Host Key Type */
     sftp_host_key_type?: string

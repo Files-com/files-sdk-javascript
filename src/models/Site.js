@@ -310,6 +310,9 @@ class Site {
   // email # Main email for this site
   getEmail = () => this.attributes.email
 
+  // boolean # Allow the legacy ExaVault v1.2 and v2.0 APIs across all Workspaces. Only Files.com can enable them. Site Administrators can disable them permanently; once disabled, nobody can re-enable them. New sites default to disabled.
+  getExavaultApiAvailable = () => this.attributes.exavault_api_available
+
   // boolean # Are FedRAMP security restrictions enabled for this site?
   getFedramp = () => this.attributes.fedramp
 
@@ -784,6 +787,7 @@ class Site {
   //   users_can_create_api_keys - boolean - Allow users to create their own API keys?
   //   users_can_create_ssh_keys - boolean - Allow users to create their own SSH keys?
   //   show_user_notifications_log_in_link - boolean - Show log in link in user notifications?
+  //   exavault_api_available - boolean - Allow the legacy ExaVault v1.2 and v2.0 APIs across all Workspaces. Only Files.com can enable them. Site Administrators can disable them permanently; once disabled, nobody can re-enable them. New sites default to disabled.
   //   sftp_host_key_type - string - Sftp Host Key Type
   //   active_sftp_host_key_id - int64 - Id of the currently selected custom SFTP Host Key
   //   active_sftp_host_key_ids - array(int64) - Ids of the selected custom SFTP Host Keys
@@ -1316,6 +1320,10 @@ class Site {
 
     if (isArray(params.show_user_notifications_log_in_link) || isObject(params.show_user_notifications_log_in_link)) {
       throw new errors.InvalidParameterError(`Bad parameter: show_user_notifications_log_in_link must be of type Boolean, received ${getType(params.show_user_notifications_log_in_link)}`)
+    }
+
+    if (isArray(params.exavault_api_available) || isObject(params.exavault_api_available)) {
+      throw new errors.InvalidParameterError(`Bad parameter: exavault_api_available must be of type Boolean, received ${getType(params.exavault_api_available)}`)
     }
 
     if (params.sftp_host_key_type !== undefined && params.sftp_host_key_type !== null && !isString(params.sftp_host_key_type)) {
