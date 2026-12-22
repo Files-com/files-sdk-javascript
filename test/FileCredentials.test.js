@@ -15,7 +15,7 @@ describe('File credentials', () => {
     jest.restoreAllMocks()
   })
 
-  it('uses the File options for copyTo and moveTo by default', async () => {
+  it('uses the File options for copyTo, moveTo and save by default', async () => {
     const options = {
       apiKey: 'scoped-key',
       sessionId: 'scoped-session',
@@ -27,6 +27,8 @@ describe('File credentials', () => {
 
     await file.copyTo('copied.txt')
     await file.moveTo('moved.txt')
+    expect(await file.save()).toBe(true)
+    expect(await new File({ path: 'source.txt', action: 'end' }, options).save()).toBe(true)
 
     expect(sendRequest).toHaveBeenNthCalledWith(
       1,
@@ -43,6 +45,12 @@ describe('File credentials', () => {
       { destination: 'moved.txt' },
       options,
     )
+
+    // A File is updated, or created when it has an action.
+    expect(sendRequest.mock.calls.slice(2)).toEqual([
+      ['/files/source.txt', 'PATCH', { path: 'source.txt' }, options],
+      ['/files/source.txt', 'POST', { path: 'source.txt', action: 'end' }, options],
+    ])
   })
 })
 

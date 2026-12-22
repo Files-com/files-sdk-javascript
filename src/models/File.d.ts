@@ -557,7 +557,10 @@ declare class File {
   /** Begin File Upload */
   beginUpload(params?: File.BeginUploadParams): Promise<FileUploadPart[]>
 
-  /** Creates this object from its attributes. Its attributes then become those the API returns. */
+  /**
+   * Saves this object: creates it from its attributes when `action` is set, otherwise updates it from its attributes.
+   * Its attributes then become those the API returns.
+   */
   save(): Promise<true>
 
   /**

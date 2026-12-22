@@ -1797,6 +1797,11 @@ class File {
   }
 
   save = async () => {
+    if (!this.attributes.action) {
+      await this.update(this.attributes)
+      return true
+    }
+
     const newObject = await File.create(this.attributes.path, this.attributes, this.options)
     adoptAttributes(this, newObject.attributes)
     return true
