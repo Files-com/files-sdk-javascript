@@ -34,7 +34,10 @@ declare class Partner {
    */
   readonly allowed_ips?: string | null
 
-  /** Allow Partner Admins to change or reset credentials for users belonging to this Partner. */
+  /**
+   * Allow Partner Admins to change usernames and email addresses, and change or reset credentials, for users belonging
+   * to this Partner.
+   */
   readonly allow_credential_changes?: boolean | null
 
   /** Allow Partner Admins to provide GPG keys. */
@@ -130,7 +133,10 @@ declare class Partner {
    */
   getAllowedIps(): string | null | undefined
 
-  /** Allow Partner Admins to change or reset credentials for users belonging to this Partner. */
+  /**
+   * Allow Partner Admins to change usernames and email addresses, and change or reset credentials, for users belonging
+   * to this Partner.
+   */
   getAllowCredentialChanges(): boolean | null | undefined
 
   /** Allow Partner Admins to provide GPG keys. */
@@ -226,7 +232,10 @@ declare class Partner {
    */
   setAllowedIps(value: string): void
 
-  /** Allow Partner Admins to change or reset credentials for users belonging to this Partner. */
+  /**
+   * Allow Partner Admins to change usernames and email addresses, and change or reset credentials, for users belonging
+   * to this Partner.
+   */
   setAllowCredentialChanges(value: boolean): void
 
   /** Allow Partner Admins to provide GPG keys. */
@@ -370,7 +379,10 @@ declare namespace Partner {
      */
     allowed_ips?: string | null
 
-    /** Allow Partner Admins to change or reset credentials for users belonging to this Partner. */
+    /**
+     * Allow Partner Admins to change usernames and email addresses, and change or reset credentials, for users
+     * belonging to this Partner.
+     */
     allow_credential_changes?: boolean | null
 
     /** Allow Partner Admins to provide GPG keys. */
@@ -498,7 +510,10 @@ declare namespace Partner {
     /** Allow Partner Admins to change Two-Factor Authentication requirements for Partner Users. */
     allow_bypassing_2fa_policies?: boolean
 
-    /** Allow Partner Admins to change or reset credentials for users belonging to this Partner. */
+    /**
+     * Allow Partner Admins to change usernames and email addresses, and change or reset credentials, for users
+     * belonging to this Partner.
+     */
     allow_credential_changes?: boolean
 
     /** Allow Partner Admins to provide GPG keys. */
@@ -572,7 +587,10 @@ declare namespace Partner {
     /** Allow Partner Admins to change Two-Factor Authentication requirements for Partner Users. */
     allow_bypassing_2fa_policies?: boolean
 
-    /** Allow Partner Admins to change or reset credentials for users belonging to this Partner. */
+    /**
+     * Allow Partner Admins to change usernames and email addresses, and change or reset credentials, for users
+     * belonging to this Partner.
+     */
     allow_credential_changes?: boolean
 
     /** Allow Partner Admins to provide GPG keys. */

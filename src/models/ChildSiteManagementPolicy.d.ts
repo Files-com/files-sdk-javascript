@@ -889,7 +889,10 @@ declare namespace ChildSiteManagementPolicy {
      */
     email_footer_custom_text?: string | null
 
-    /** SMTP server hostname or IP */
+    /**
+     * SMTP server hostname or IP. Changing this clears the saved password unless smtp_password is provided with the
+     * change.
+     */
     smtp_address?: string | null
 
     /** SMTP server authentication type */

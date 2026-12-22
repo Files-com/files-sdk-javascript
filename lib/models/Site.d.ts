@@ -610,7 +610,10 @@ declare class Site {
   /** Custom site header text for public pages */
   readonly site_public_header?: string | null
 
-  /** SMTP server hostname or IP */
+  /**
+   * SMTP server hostname or IP. Changing this clears the saved password unless smtp_password is provided with the
+   * change.
+   */
   readonly smtp_address?: string | null
 
   /** SMTP server authentication type */
@@ -1307,7 +1310,10 @@ declare class Site {
   /** Custom site header text for public pages */
   getSitePublicHeader(): string | null | undefined
 
-  /** SMTP server hostname or IP */
+  /**
+   * SMTP server hostname or IP. Changing this clears the saved password unless smtp_password is provided with the
+   * change.
+   */
   getSmtpAddress(): string | null | undefined
 
   /** SMTP server authentication type */
@@ -2024,7 +2030,10 @@ declare namespace Site {
     /** Custom site header text for public pages */
     site_public_header?: string | null
 
-    /** SMTP server hostname or IP */
+    /**
+     * SMTP server hostname or IP. Changing this clears the saved password unless smtp_password is provided with the
+     * change.
+     */
     smtp_address?: string | null
 
     /** SMTP server authentication type */
@@ -2731,7 +2740,10 @@ declare namespace Site {
      */
     email_footer_custom_text?: string
 
-    /** SMTP server hostname or IP */
+    /**
+     * SMTP server hostname or IP. Changing this clears the saved password unless smtp_password is provided with the
+     * change.
+     */
     smtp_address?: string
 
     /** SMTP server authentication type */
@@ -2808,7 +2820,7 @@ declare namespace Site {
      */
     redirect_old_subdomain?: boolean
 
-    /** Password for SMTP server. */
+    /** Password for SMTP server. Required when changing smtp_address if SMTP authentication is enabled. */
     smtp_password?: string
   }
 
