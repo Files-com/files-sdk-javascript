@@ -39,7 +39,8 @@ declare class RemoteServer {
   /**
    * Hostname or IP address. For Agent Remote Servers, the Agent reports the hostname it connects from at each
    * registration, replacing the stored value. This field is not included in the generated Agent configuration file.
-   * Setting it on Create or Update does not change the running Agent.
+   * Setting it on Create or Update does not change the running Agent. Except for Agent Remote Servers, changing this
+   * clears any saved credentials that are not provided with the change.
    */
   readonly hostname?: string | null
 
@@ -216,7 +217,9 @@ declare class RemoteServer {
   /** SharePoint: Site URL to scope app-only authentication to a single site. Leave blank to browse all sites. */
   readonly sharepoint_site_url?: string | null
 
-  /** Azure Blob Storage: Account name */
+  /**
+   * Azure Blob Storage: Account name. Changing this clears any saved credentials that are not provided with the change.
+   */
   readonly azure_blob_storage_account?: string | null
 
   /** Azure Blob Storage: Container name */
@@ -225,22 +228,30 @@ declare class RemoteServer {
   /** Azure Blob Storage: Does the storage account has hierarchical namespace feature enabled? */
   readonly azure_blob_storage_hierarchical_namespace?: boolean | null
 
-  /** Azure Blob Storage: Custom DNS suffix */
+  /**
+   * Azure Blob Storage: Custom DNS suffix. Changing this clears any saved credentials that are not provided with the
+   * change.
+   */
   readonly azure_blob_storage_dns_suffix?: string | null
 
-  /** Azure Files: Storage Account name */
+  /**
+   * Azure Files: Storage Account name. Changing this clears any saved credentials that are not provided with the
+   * change.
+   */
   readonly azure_files_storage_account?: string | null
 
   /** Azure Files:  Storage Share name */
   readonly azure_files_storage_share_name?: string | null
 
-  /** Azure Files: Custom DNS suffix */
+  /**
+   * Azure Files: Custom DNS suffix. Changing this clears any saved credentials that are not provided with the change.
+   */
   readonly azure_files_storage_dns_suffix?: string | null
 
   /** S3-compatible: Bucket name */
   readonly s3_compatible_bucket?: string | null
 
-  /** S3-compatible: endpoint */
+  /** S3-compatible: endpoint. Changing this clears any saved credentials that are not provided with the change. */
   readonly s3_compatible_endpoint?: string | null
 
   /** S3-compatible: region */
@@ -309,7 +320,10 @@ declare class RemoteServer {
    */
   readonly direct_transfer_available?: boolean | null
 
-  /** Route traffic to outbound on a files-agent */
+  /**
+   * Route traffic to outbound on a files-agent. Changing this clears any saved credentials that are not provided with
+   * the change. OAuth accounts must be reconnected after the change is saved.
+   */
   readonly outbound_agent_id?: number | null
 
   /** Filebase: Bucket name */
@@ -327,7 +341,7 @@ declare class RemoteServer {
   /** Cloudflare: Access Key. */
   readonly cloudflare_access_key?: string | null
 
-  /** Cloudflare: endpoint */
+  /** Cloudflare: endpoint. Changing this clears any saved credentials that are not provided with the change. */
   readonly cloudflare_endpoint?: string | null
 
   /** Dropbox: If true, list Team folders in root? */
@@ -429,7 +443,8 @@ declare class RemoteServer {
   /**
    * Hostname or IP address. For Agent Remote Servers, the Agent reports the hostname it connects from at each
    * registration, replacing the stored value. This field is not included in the generated Agent configuration file.
-   * Setting it on Create or Update does not change the running Agent.
+   * Setting it on Create or Update does not change the running Agent. Except for Agent Remote Servers, changing this
+   * clears any saved credentials that are not provided with the change.
    */
   getHostname(): string | null | undefined
 
@@ -606,7 +621,9 @@ declare class RemoteServer {
   /** SharePoint: Site URL to scope app-only authentication to a single site. Leave blank to browse all sites. */
   getSharepointSiteUrl(): string | null | undefined
 
-  /** Azure Blob Storage: Account name */
+  /**
+   * Azure Blob Storage: Account name. Changing this clears any saved credentials that are not provided with the change.
+   */
   getAzureBlobStorageAccount(): string | null | undefined
 
   /** Azure Blob Storage: Container name */
@@ -615,22 +632,30 @@ declare class RemoteServer {
   /** Azure Blob Storage: Does the storage account has hierarchical namespace feature enabled? */
   getAzureBlobStorageHierarchicalNamespace(): boolean | null | undefined
 
-  /** Azure Blob Storage: Custom DNS suffix */
+  /**
+   * Azure Blob Storage: Custom DNS suffix. Changing this clears any saved credentials that are not provided with the
+   * change.
+   */
   getAzureBlobStorageDnsSuffix(): string | null | undefined
 
-  /** Azure Files: Storage Account name */
+  /**
+   * Azure Files: Storage Account name. Changing this clears any saved credentials that are not provided with the
+   * change.
+   */
   getAzureFilesStorageAccount(): string | null | undefined
 
   /** Azure Files:  Storage Share name */
   getAzureFilesStorageShareName(): string | null | undefined
 
-  /** Azure Files: Custom DNS suffix */
+  /**
+   * Azure Files: Custom DNS suffix. Changing this clears any saved credentials that are not provided with the change.
+   */
   getAzureFilesStorageDnsSuffix(): string | null | undefined
 
   /** S3-compatible: Bucket name */
   getS3CompatibleBucket(): string | null | undefined
 
-  /** S3-compatible: endpoint */
+  /** S3-compatible: endpoint. Changing this clears any saved credentials that are not provided with the change. */
   getS3CompatibleEndpoint(): string | null | undefined
 
   /** S3-compatible: region */
@@ -699,7 +724,10 @@ declare class RemoteServer {
    */
   getDirectTransferAvailable(): boolean | null | undefined
 
-  /** Route traffic to outbound on a files-agent */
+  /**
+   * Route traffic to outbound on a files-agent. Changing this clears any saved credentials that are not provided with
+   * the change. OAuth accounts must be reconnected after the change is saved.
+   */
   getOutboundAgentId(): number | null | undefined
 
   /** Filebase: Bucket name */
@@ -717,7 +745,7 @@ declare class RemoteServer {
   /** Cloudflare: Access Key. */
   getCloudflareAccessKey(): string | null | undefined
 
-  /** Cloudflare: endpoint */
+  /** Cloudflare: endpoint. Changing this clears any saved credentials that are not provided with the change. */
   getCloudflareEndpoint(): string | null | undefined
 
   /** Dropbox: If true, list Team folders in root? */
@@ -819,7 +847,8 @@ declare class RemoteServer {
   /**
    * Hostname or IP address. For Agent Remote Servers, the Agent reports the hostname it connects from at each
    * registration, replacing the stored value. This field is not included in the generated Agent configuration file.
-   * Setting it on Create or Update does not change the running Agent.
+   * Setting it on Create or Update does not change the running Agent. Except for Agent Remote Servers, changing this
+   * clears any saved credentials that are not provided with the change.
    */
   setHostname(value: string): void
 
@@ -996,7 +1025,9 @@ declare class RemoteServer {
   /** SharePoint: Site URL to scope app-only authentication to a single site. Leave blank to browse all sites. */
   setSharepointSiteUrl(value: string): void
 
-  /** Azure Blob Storage: Account name */
+  /**
+   * Azure Blob Storage: Account name. Changing this clears any saved credentials that are not provided with the change.
+   */
   setAzureBlobStorageAccount(value: string): void
 
   /** Azure Blob Storage: Container name */
@@ -1005,22 +1036,30 @@ declare class RemoteServer {
   /** Azure Blob Storage: Does the storage account has hierarchical namespace feature enabled? */
   setAzureBlobStorageHierarchicalNamespace(value: boolean): void
 
-  /** Azure Blob Storage: Custom DNS suffix */
+  /**
+   * Azure Blob Storage: Custom DNS suffix. Changing this clears any saved credentials that are not provided with the
+   * change.
+   */
   setAzureBlobStorageDnsSuffix(value: string): void
 
-  /** Azure Files: Storage Account name */
+  /**
+   * Azure Files: Storage Account name. Changing this clears any saved credentials that are not provided with the
+   * change.
+   */
   setAzureFilesStorageAccount(value: string): void
 
   /** Azure Files:  Storage Share name */
   setAzureFilesStorageShareName(value: string): void
 
-  /** Azure Files: Custom DNS suffix */
+  /**
+   * Azure Files: Custom DNS suffix. Changing this clears any saved credentials that are not provided with the change.
+   */
   setAzureFilesStorageDnsSuffix(value: string): void
 
   /** S3-compatible: Bucket name */
   setS3CompatibleBucket(value: string): void
 
-  /** S3-compatible: endpoint */
+  /** S3-compatible: endpoint. Changing this clears any saved credentials that are not provided with the change. */
   setS3CompatibleEndpoint(value: string): void
 
   /** S3-compatible: region */
@@ -1089,7 +1128,10 @@ declare class RemoteServer {
    */
   setDirectTransferAvailable(value: boolean): void
 
-  /** Route traffic to outbound on a files-agent */
+  /**
+   * Route traffic to outbound on a files-agent. Changing this clears any saved credentials that are not provided with
+   * the change. OAuth accounts must be reconnected after the change is saved.
+   */
   setOutboundAgentId(value: number): void
 
   /** Filebase: Bucket name */
@@ -1107,7 +1149,7 @@ declare class RemoteServer {
   /** Cloudflare: Access Key. */
   setCloudflareAccessKey(value: string): void
 
-  /** Cloudflare: endpoint */
+  /** Cloudflare: endpoint. Changing this clears any saved credentials that are not provided with the change. */
   setCloudflareEndpoint(value: string): void
 
   /** Dropbox: If true, list Team folders in root? */
@@ -1269,7 +1311,8 @@ declare namespace RemoteServer {
     /**
      * Hostname or IP address. For Agent Remote Servers, the Agent reports the hostname it connects from at each
      * registration, replacing the stored value. This field is not included in the generated Agent configuration file.
-     * Setting it on Create or Update does not change the running Agent.
+     * Setting it on Create or Update does not change the running Agent. Except for Agent Remote Servers, changing this
+     * clears any saved credentials that are not provided with the change.
      */
     hostname?: string | null
 
@@ -1448,7 +1491,10 @@ declare namespace RemoteServer {
     /** SharePoint: Site URL to scope app-only authentication to a single site. Leave blank to browse all sites. */
     sharepoint_site_url?: string | null
 
-    /** Azure Blob Storage: Account name */
+    /**
+     * Azure Blob Storage: Account name. Changing this clears any saved credentials that are not provided with the
+     * change.
+     */
     azure_blob_storage_account?: string | null
 
     /** Azure Blob Storage: Container name */
@@ -1457,22 +1503,30 @@ declare namespace RemoteServer {
     /** Azure Blob Storage: Does the storage account has hierarchical namespace feature enabled? */
     azure_blob_storage_hierarchical_namespace?: boolean | null
 
-    /** Azure Blob Storage: Custom DNS suffix */
+    /**
+     * Azure Blob Storage: Custom DNS suffix. Changing this clears any saved credentials that are not provided with the
+     * change.
+     */
     azure_blob_storage_dns_suffix?: string | null
 
-    /** Azure Files: Storage Account name */
+    /**
+     * Azure Files: Storage Account name. Changing this clears any saved credentials that are not provided with the
+     * change.
+     */
     azure_files_storage_account?: string | null
 
     /** Azure Files:  Storage Share name */
     azure_files_storage_share_name?: string | null
 
-    /** Azure Files: Custom DNS suffix */
+    /**
+     * Azure Files: Custom DNS suffix. Changing this clears any saved credentials that are not provided with the change.
+     */
     azure_files_storage_dns_suffix?: string | null
 
     /** S3-compatible: Bucket name */
     s3_compatible_bucket?: string | null
 
-    /** S3-compatible: endpoint */
+    /** S3-compatible: endpoint. Changing this clears any saved credentials that are not provided with the change. */
     s3_compatible_endpoint?: string | null
 
     /** S3-compatible: region */
@@ -1542,7 +1596,10 @@ declare namespace RemoteServer {
      */
     direct_transfer_available?: boolean | null
 
-    /** Route traffic to outbound on a files-agent */
+    /**
+     * Route traffic to outbound on a files-agent. Changing this clears any saved credentials that are not provided with
+     * the change. OAuth accounts must be reconnected after the change is saved.
+     */
     outbound_agent_id?: number | null
 
     /** Filebase: Bucket name */
@@ -1560,7 +1617,7 @@ declare namespace RemoteServer {
     /** Cloudflare: Access Key. */
     cloudflare_access_key?: string | null
 
-    /** Cloudflare: endpoint */
+    /** Cloudflare: endpoint. Changing this clears any saved credentials that are not provided with the change. */
     cloudflare_endpoint?: string | null
 
     /** Dropbox: If true, list Team folders in root? */
@@ -1775,22 +1832,33 @@ declare namespace RemoteServer {
     /** AWS Access Key. */
     aws_access_key?: string
 
-    /** Azure Blob Storage: Account name */
+    /**
+     * Azure Blob Storage: Account name. Changing this clears any saved credentials that are not provided with the
+     * change.
+     */
     azure_blob_storage_account?: string
 
     /** Azure Blob Storage: Container name */
     azure_blob_storage_container?: string
 
-    /** Azure Blob Storage: Custom DNS suffix */
+    /**
+     * Azure Blob Storage: Custom DNS suffix. Changing this clears any saved credentials that are not provided with the
+     * change.
+     */
     azure_blob_storage_dns_suffix?: string
 
     /** Azure Blob Storage: Does the storage account has hierarchical namespace feature enabled? */
     azure_blob_storage_hierarchical_namespace?: boolean
 
-    /** Azure Files: Storage Account name */
+    /**
+     * Azure Files: Storage Account name. Changing this clears any saved credentials that are not provided with the
+     * change.
+     */
     azure_files_storage_account?: string
 
-    /** Azure Files: Custom DNS suffix */
+    /**
+     * Azure Files: Custom DNS suffix. Changing this clears any saved credentials that are not provided with the change.
+     */
     azure_files_storage_dns_suffix?: string
 
     /** Azure Files:  Storage Share name */
@@ -1816,7 +1884,7 @@ declare namespace RemoteServer {
     /** Cloudflare: Bucket name */
     cloudflare_bucket?: string
 
-    /** Cloudflare: endpoint */
+    /** Cloudflare: endpoint. Changing this clears any saved credentials that are not provided with the change. */
     cloudflare_endpoint?: string
 
     /** Internal description for your reference */
@@ -1861,7 +1929,10 @@ declare namespace RemoteServer {
      */
     files_agent_version?: string
 
-    /** Route traffic to outbound on a files-agent */
+    /**
+     * Route traffic to outbound on a files-agent. Changing this clears any saved credentials that are not provided with
+     * the change. OAuth accounts must be reconnected after the change is saved.
+     */
     outbound_agent_id?: number
 
     /**
@@ -1892,7 +1963,8 @@ declare namespace RemoteServer {
     /**
      * Hostname or IP address. For Agent Remote Servers, the Agent reports the hostname it connects from at each
      * registration, replacing the stored value. This field is not included in the generated Agent configuration file.
-     * Setting it on Create or Update does not change the running Agent.
+     * Setting it on Create or Update does not change the running Agent. Except for Agent Remote Servers, changing this
+     * clears any saved credentials that are not provided with the change.
      */
     hostname?: string
 
@@ -1954,7 +2026,7 @@ declare namespace RemoteServer {
     /** S3-compatible: Bucket name */
     s3_compatible_bucket?: string
 
-    /** S3-compatible: endpoint */
+    /** S3-compatible: endpoint. Changing this clears any saved credentials that are not provided with the change. */
     s3_compatible_endpoint?: string
 
     /** S3-compatible: region */
@@ -2098,22 +2170,33 @@ declare namespace RemoteServer {
     /** AWS Access Key. */
     aws_access_key?: string
 
-    /** Azure Blob Storage: Account name */
+    /**
+     * Azure Blob Storage: Account name. Changing this clears any saved credentials that are not provided with the
+     * change.
+     */
     azure_blob_storage_account?: string
 
     /** Azure Blob Storage: Container name */
     azure_blob_storage_container?: string
 
-    /** Azure Blob Storage: Custom DNS suffix */
+    /**
+     * Azure Blob Storage: Custom DNS suffix. Changing this clears any saved credentials that are not provided with the
+     * change.
+     */
     azure_blob_storage_dns_suffix?: string
 
     /** Azure Blob Storage: Does the storage account has hierarchical namespace feature enabled? */
     azure_blob_storage_hierarchical_namespace?: boolean
 
-    /** Azure Files: Storage Account name */
+    /**
+     * Azure Files: Storage Account name. Changing this clears any saved credentials that are not provided with the
+     * change.
+     */
     azure_files_storage_account?: string
 
-    /** Azure Files: Custom DNS suffix */
+    /**
+     * Azure Files: Custom DNS suffix. Changing this clears any saved credentials that are not provided with the change.
+     */
     azure_files_storage_dns_suffix?: string
 
     /** Azure Files:  Storage Share name */
@@ -2139,7 +2222,7 @@ declare namespace RemoteServer {
     /** Cloudflare: Bucket name */
     cloudflare_bucket?: string
 
-    /** Cloudflare: endpoint */
+    /** Cloudflare: endpoint. Changing this clears any saved credentials that are not provided with the change. */
     cloudflare_endpoint?: string
 
     /** Internal description for your reference */
@@ -2184,7 +2267,10 @@ declare namespace RemoteServer {
      */
     files_agent_version?: string
 
-    /** Route traffic to outbound on a files-agent */
+    /**
+     * Route traffic to outbound on a files-agent. Changing this clears any saved credentials that are not provided with
+     * the change. OAuth accounts must be reconnected after the change is saved.
+     */
     outbound_agent_id?: number
 
     /**
@@ -2215,7 +2301,8 @@ declare namespace RemoteServer {
     /**
      * Hostname or IP address. For Agent Remote Servers, the Agent reports the hostname it connects from at each
      * registration, replacing the stored value. This field is not included in the generated Agent configuration file.
-     * Setting it on Create or Update does not change the running Agent.
+     * Setting it on Create or Update does not change the running Agent. Except for Agent Remote Servers, changing this
+     * clears any saved credentials that are not provided with the change.
      */
     hostname?: string
 
@@ -2277,7 +2364,7 @@ declare namespace RemoteServer {
     /** S3-compatible: Bucket name */
     s3_compatible_bucket?: string
 
-    /** S3-compatible: endpoint */
+    /** S3-compatible: endpoint. Changing this clears any saved credentials that are not provided with the change. */
     s3_compatible_endpoint?: string
 
     /** S3-compatible: region */

@@ -1154,8 +1154,8 @@ declare namespace Behavior {
       gpg_key_partner_id?: Behavior.Value.PartnerId
 
       /**
-       * If set, use every accessible private GPG key in this behavior's workspace for decryption instead of specific
-       * GPG key IDs.
+       * If set, use every private GPG key in this behavior's workspace for decryption instead of specific GPG key IDs.
+       * Only Site Admins and Workspace Admins of that workspace can save or copy a behavior with this set.
        */
       use_all_private_keys?: boolean
 

@@ -33,7 +33,10 @@ declare class As2Partner {
   /** The partner's formal AS2 name. */
   readonly name?: string | null
 
-  /** Public URI where we will send the AS2 messages (via HTTP/HTTPS). */
+  /**
+   * Public URI where we will send the AS2 messages (via HTTP/HTTPS). Changing this clears the saved HTTP Authentication
+   * password unless http_auth_password is provided with the change.
+   */
   readonly uri?: string | null
 
   /**
@@ -124,7 +127,10 @@ declare class As2Partner {
   /** The partner's formal AS2 name. */
   getName(): string | null | undefined
 
-  /** Public URI where we will send the AS2 messages (via HTTP/HTTPS). */
+  /**
+   * Public URI where we will send the AS2 messages (via HTTP/HTTPS). Changing this clears the saved HTTP Authentication
+   * password unless http_auth_password is provided with the change.
+   */
   getUri(): string | null | undefined
 
   /**
@@ -215,7 +221,10 @@ declare class As2Partner {
   /** The partner's formal AS2 name. */
   setName(value: string): void
 
-  /** Public URI where we will send the AS2 messages (via HTTP/HTTPS). */
+  /**
+   * Public URI where we will send the AS2 messages (via HTTP/HTTPS). Changing this clears the saved HTTP Authentication
+   * password unless http_auth_password is provided with the change.
+   */
   setUri(value: string): void
 
   /**
@@ -352,7 +361,10 @@ declare namespace As2Partner {
     /** The partner's formal AS2 name. */
     name?: string | null
 
-    /** Public URI where we will send the AS2 messages (via HTTP/HTTPS). */
+    /**
+     * Public URI where we will send the AS2 messages (via HTTP/HTTPS). Changing this clears the saved HTTP
+     * Authentication password unless http_auth_password is provided with the change.
+     */
     uri?: string | null
 
     /**
@@ -503,7 +515,10 @@ declare namespace As2Partner {
     /** The partner's formal AS2 name. */
     name: string
 
-    /** Public URI where we will send the AS2 messages (via HTTP/HTTPS). */
+    /**
+     * Public URI where we will send the AS2 messages (via HTTP/HTTPS). Changing this clears the saved HTTP
+     * Authentication password unless http_auth_password is provided with the change.
+     */
     uri: string
 
     /**
@@ -569,7 +584,10 @@ declare namespace As2Partner {
     /** The partner's formal AS2 name. */
     name?: string
 
-    /** Public URI where we will send the AS2 messages (via HTTP/HTTPS). */
+    /**
+     * Public URI where we will send the AS2 messages (via HTTP/HTTPS). Changing this clears the saved HTTP
+     * Authentication password unless http_auth_password is provided with the change.
+     */
     uri?: string
 
     /**
