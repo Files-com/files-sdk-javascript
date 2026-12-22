@@ -162,12 +162,20 @@ class Partner {
     exposeAttributes(this, ['partner_admin_ids'])
   }
 
-  // int64 # ID of the Partner Channel Template assigned to this Partner.
+  // int64 # First assigned Partner Channel Template ID, for compatibility. Use partner_channel_template_ids for all assignments. Writing this field replaces all assignments with this one Template; null removes all assignments. The list takes precedence when both fields are provided.
   getPartnerChannelTemplateId = () => this.attributes.partner_channel_template_id
 
   setPartnerChannelTemplateId = value => {
     this.attributes.partner_channel_template_id = value
     exposeAttributes(this, ['partner_channel_template_id'])
+  }
+
+  // array(int64) # IDs of Partner Channel Templates assigned to this Partner, in the same Site and Workspace. Providing this replaces all assignments; an empty array removes all assignments. Each Template maintains its own Channel. Unassigned Channels remain in place as manually managed Channels.
+  getPartnerChannelTemplateIds = () => this.attributes.partner_channel_template_ids
+
+  setPartnerChannelTemplateIds = value => {
+    this.attributes.partner_channel_template_ids = value
+    exposeAttributes(this, ['partner_channel_template_ids'])
   }
 
   // string # This site's role for this Partner in Connected Sites relationships. `host` is a Partner this site configured. `guest` is a Partner created by approving another site's connection request; it has no root folder and cannot hold users, permissions, or Partner Channels, or host a connection. `host_and_guest` is a configured Partner that is also the guest side of a connection. Promote a `guest` Partner by setting this to `host_and_guest` together with a `root_folder`.
@@ -235,7 +243,8 @@ class Partner {
   //   allow_user_creation - boolean - Allow Partner Admins to create users.
   //   cc_emails_to_responsible_party - boolean - When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address.
   //   notes - string - Notes about this Partner.
-  //   partner_channel_template_id - int64 - ID of the Partner Channel Template assigned to this Partner.
+  //   partner_channel_template_id - int64 - First assigned Partner Channel Template ID, for compatibility. Use partner_channel_template_ids for all assignments. Writing this field replaces all assignments with this one Template; null removes all assignments. The list takes precedence when both fields are provided.
+  //   partner_channel_template_ids - array(int64) - IDs of Partner Channel Templates assigned to this Partner, in the same Site and Workspace. Providing this replaces all assignments; an empty array removes all assignments. Each Template maintains its own Channel. Unassigned Channels remain in place as manually managed Channels.
   //   responsible_group_id - int64 - ID of the Group responsible for this Partner.
   //   responsible_user_id - int64 - ID of the User responsible for this Partner.
   //   show_partner_channel_home_page - boolean - Show Partner users a simplified home page built from this Partner's Channels.
@@ -293,6 +302,10 @@ class Partner {
 
     if (params.partner_channel_template_id !== undefined && params.partner_channel_template_id !== null && !isInt(params.partner_channel_template_id)) {
       throw new errors.InvalidParameterError(`Bad parameter: partner_channel_template_id must be of type Int, received ${getType(params.partner_channel_template_id)}`)
+    }
+
+    if (params.partner_channel_template_ids !== undefined && params.partner_channel_template_ids !== null && !isArray(params.partner_channel_template_ids)) {
+      throw new errors.InvalidParameterError(`Bad parameter: partner_channel_template_ids must be of type Array, received ${getType(params.partner_channel_template_ids)}`)
     }
 
     if (params.responsible_group_id !== undefined && params.responsible_group_id !== null && !isInt(params.responsible_group_id)) {
@@ -442,7 +455,8 @@ class Partner {
   //   allow_user_creation - boolean - Allow Partner Admins to create users.
   //   cc_emails_to_responsible_party - boolean - When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address.
   //   notes - string - Notes about this Partner.
-  //   partner_channel_template_id - int64 - ID of the Partner Channel Template assigned to this Partner.
+  //   partner_channel_template_id - int64 - First assigned Partner Channel Template ID, for compatibility. Use partner_channel_template_ids for all assignments. Writing this field replaces all assignments with this one Template; null removes all assignments. The list takes precedence when both fields are provided.
+  //   partner_channel_template_ids - array(int64) - IDs of Partner Channel Templates assigned to this Partner, in the same Site and Workspace. Providing this replaces all assignments; an empty array removes all assignments. Each Template maintains its own Channel. Unassigned Channels remain in place as manually managed Channels.
   //   responsible_group_id - int64 - ID of the Group responsible for this Partner.
   //   responsible_user_id - int64 - ID of the User responsible for this Partner.
   //   show_partner_channel_home_page - boolean - Show Partner users a simplified home page built from this Partner's Channels.
@@ -493,6 +507,10 @@ class Partner {
 
     if (params.partner_channel_template_id !== undefined && params.partner_channel_template_id !== null && !isInt(params.partner_channel_template_id)) {
       throw new errors.InvalidParameterError(`Bad parameter: partner_channel_template_id must be of type Int, received ${getType(params.partner_channel_template_id)}`)
+    }
+
+    if (params.partner_channel_template_ids !== undefined && params.partner_channel_template_ids !== null && !isArray(params.partner_channel_template_ids)) {
+      throw new errors.InvalidParameterError(`Bad parameter: partner_channel_template_ids must be of type Array, received ${getType(params.partner_channel_template_ids)}`)
     }
 
     if (params.responsible_group_id !== undefined && params.responsible_group_id !== null && !isInt(params.responsible_group_id)) {

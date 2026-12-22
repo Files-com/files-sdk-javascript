@@ -77,8 +77,19 @@ declare class Partner {
   /** Array of User IDs that are Partner Admins for this Partner. */
   readonly partner_admin_ids?: number[] | null
 
-  /** ID of the Partner Channel Template assigned to this Partner. */
+  /**
+   * First assigned Partner Channel Template ID, for compatibility. Use partner_channel_template_ids for all
+   * assignments. Writing this field replaces all assignments with this one Template; null removes all assignments. The
+   * list takes precedence when both fields are provided.
+   */
   readonly partner_channel_template_id?: number | null
+
+  /**
+   * IDs of Partner Channel Templates assigned to this Partner, in the same Site and Workspace. Providing this replaces
+   * all assignments; an empty array removes all assignments. Each Template maintains its own Channel. Unassigned
+   * Channels remain in place as manually managed Channels.
+   */
+  readonly partner_channel_template_ids?: number[] | null
 
   /**
    * This site's role for this Partner in Connected Sites relationships. `host` is a Partner this site configured.
@@ -162,8 +173,19 @@ declare class Partner {
   /** Array of User IDs that are Partner Admins for this Partner. */
   getPartnerAdminIds(): number[] | null | undefined
 
-  /** ID of the Partner Channel Template assigned to this Partner. */
+  /**
+   * First assigned Partner Channel Template ID, for compatibility. Use partner_channel_template_ids for all
+   * assignments. Writing this field replaces all assignments with this one Template; null removes all assignments. The
+   * list takes precedence when both fields are provided.
+   */
   getPartnerChannelTemplateId(): number | null | undefined
+
+  /**
+   * IDs of Partner Channel Templates assigned to this Partner, in the same Site and Workspace. Providing this replaces
+   * all assignments; an empty array removes all assignments. Each Template maintains its own Channel. Unassigned
+   * Channels remain in place as manually managed Channels.
+   */
+  getPartnerChannelTemplateIds(): number[] | null | undefined
 
   /**
    * This site's role for this Partner in Connected Sites relationships. `host` is a Partner this site configured.
@@ -247,8 +269,19 @@ declare class Partner {
   /** Array of User IDs that are Partner Admins for this Partner. */
   setPartnerAdminIds(value: number[]): void
 
-  /** ID of the Partner Channel Template assigned to this Partner. */
+  /**
+   * First assigned Partner Channel Template ID, for compatibility. Use partner_channel_template_ids for all
+   * assignments. Writing this field replaces all assignments with this one Template; null removes all assignments. The
+   * list takes precedence when both fields are provided.
+   */
   setPartnerChannelTemplateId(value: number): void
+
+  /**
+   * IDs of Partner Channel Templates assigned to this Partner, in the same Site and Workspace. Providing this replaces
+   * all assignments; an empty array removes all assignments. Each Template maintains its own Channel. Unassigned
+   * Channels remain in place as manually managed Channels.
+   */
+  setPartnerChannelTemplateIds(value: number[]): void
 
   /**
    * This site's role for this Partner in Connected Sites relationships. `host` is a Partner this site configured.
@@ -378,8 +411,19 @@ declare namespace Partner {
     /** Array of User IDs that are Partner Admins for this Partner. */
     partner_admin_ids?: number[] | null
 
-    /** ID of the Partner Channel Template assigned to this Partner. */
+    /**
+     * First assigned Partner Channel Template ID, for compatibility. Use partner_channel_template_ids for all
+     * assignments. Writing this field replaces all assignments with this one Template; null removes all assignments.
+     * The list takes precedence when both fields are provided.
+     */
     partner_channel_template_id?: number | null
+
+    /**
+     * IDs of Partner Channel Templates assigned to this Partner, in the same Site and Workspace. Providing this
+     * replaces all assignments; an empty array removes all assignments. Each Template maintains its own Channel.
+     * Unassigned Channels remain in place as manually managed Channels.
+     */
+    partner_channel_template_ids?: number[] | null
 
     /**
      * This site's role for this Partner in Connected Sites relationships. `host` is a Partner this site configured.
@@ -471,8 +515,19 @@ declare namespace Partner {
     /** Notes about this Partner. */
     notes?: string
 
-    /** ID of the Partner Channel Template assigned to this Partner. */
+    /**
+     * First assigned Partner Channel Template ID, for compatibility. Use partner_channel_template_ids for all
+     * assignments. Writing this field replaces all assignments with this one Template; null removes all assignments.
+     * The list takes precedence when both fields are provided.
+     */
     partner_channel_template_id?: number
+
+    /**
+     * IDs of Partner Channel Templates assigned to this Partner, in the same Site and Workspace. Providing this
+     * replaces all assignments; an empty array removes all assignments. Each Template maintains its own Channel.
+     * Unassigned Channels remain in place as manually managed Channels.
+     */
+    partner_channel_template_ids?: number[]
 
     /** ID of the Group responsible for this Partner. */
     responsible_group_id?: number
@@ -534,8 +589,19 @@ declare namespace Partner {
     /** Notes about this Partner. */
     notes?: string
 
-    /** ID of the Partner Channel Template assigned to this Partner. */
+    /**
+     * First assigned Partner Channel Template ID, for compatibility. Use partner_channel_template_ids for all
+     * assignments. Writing this field replaces all assignments with this one Template; null removes all assignments.
+     * The list takes precedence when both fields are provided.
+     */
     partner_channel_template_id?: number
+
+    /**
+     * IDs of Partner Channel Templates assigned to this Partner, in the same Site and Workspace. Providing this
+     * replaces all assignments; an empty array removes all assignments. Each Template maintains its own Channel.
+     * Unassigned Channels remain in place as manually managed Channels.
+     */
+    partner_channel_template_ids?: number[]
 
     /** ID of the Group responsible for this Partner. */
     responsible_group_id?: number
