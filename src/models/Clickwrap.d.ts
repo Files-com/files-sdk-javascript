@@ -30,7 +30,10 @@ declare class Clickwrap {
   /** Name of the Clickwrap agreement (used when selecting from multiple Clickwrap agreements.) */
   readonly name?: string | null
 
-  /** Body text of Clickwrap (supports Markdown formatting). */
+  /**
+   * Body text of Clickwrap (supports Markdown formatting). Cannot be changed while the Clickwrap is in use. Create a
+   * new Clickwrap for revised terms.
+   */
   readonly body?: string | null
 
   /**
@@ -46,13 +49,19 @@ declare class Clickwrap {
   /** Use this Clickwrap for Inboxes? */
   readonly use_with_inboxes?: 'none' | 'available' | 'require' | 'available_to_all_users' | Files.OtherString | null
 
+  /** Is this Clickwrap in use by users, Share Links, or Inboxes, or retained for recorded user acceptances? */
+  readonly in_use?: boolean | null
+
   /** Clickwrap ID */
   getId(): number | null | undefined
 
   /** Name of the Clickwrap agreement (used when selecting from multiple Clickwrap agreements.) */
   getName(): string | null | undefined
 
-  /** Body text of Clickwrap (supports Markdown formatting). */
+  /**
+   * Body text of Clickwrap (supports Markdown formatting). Cannot be changed while the Clickwrap is in use. Create a
+   * new Clickwrap for revised terms.
+   */
   getBody(): string | null | undefined
 
   /**
@@ -68,13 +77,19 @@ declare class Clickwrap {
   /** Use this Clickwrap for Inboxes? */
   getUseWithInboxes(): 'none' | 'available' | 'require' | 'available_to_all_users' | Files.OtherString | null | undefined
 
+  /** Is this Clickwrap in use by users, Share Links, or Inboxes, or retained for recorded user acceptances? */
+  getInUse(): boolean | null | undefined
+
   /** Clickwrap ID */
   setId(value: number): void
 
   /** Name of the Clickwrap agreement (used when selecting from multiple Clickwrap agreements.) */
   setName(value: string): void
 
-  /** Body text of Clickwrap (supports Markdown formatting). */
+  /**
+   * Body text of Clickwrap (supports Markdown formatting). Cannot be changed while the Clickwrap is in use. Create a
+   * new Clickwrap for revised terms.
+   */
   setBody(value: string): void
 
   /**
@@ -89,6 +104,9 @@ declare class Clickwrap {
 
   /** Use this Clickwrap for Inboxes? */
   setUseWithInboxes(value: 'none' | 'available' | 'require' | 'available_to_all_users'): void
+
+  /** Is this Clickwrap in use by users, Share Links, or Inboxes, or retained for recorded user acceptances? */
+  setInUse(value: boolean): void
 
   /** Update Clickwrap */
   update(params?: Clickwrap.UpdateParams): Promise<this>
@@ -142,7 +160,10 @@ declare namespace Clickwrap {
     /** Name of the Clickwrap agreement (used when selecting from multiple Clickwrap agreements.) */
     name?: string | null
 
-    /** Body text of Clickwrap (supports Markdown formatting). */
+    /**
+     * Body text of Clickwrap (supports Markdown formatting). Cannot be changed while the Clickwrap is in use. Create a
+     * new Clickwrap for revised terms.
+     */
     body?: string | null
 
     /**
@@ -157,6 +178,9 @@ declare namespace Clickwrap {
 
     /** Use this Clickwrap for Inboxes? */
     use_with_inboxes?: 'none' | 'available' | 'require' | 'available_to_all_users' | Files.OtherString | null
+
+    /** Is this Clickwrap in use by users, Share Links, or Inboxes, or retained for recorded user acceptances? */
+    in_use?: boolean | null
   }
 
   interface ListParams {
@@ -179,7 +203,10 @@ declare namespace Clickwrap {
     /** Name of the Clickwrap agreement (used when selecting from multiple Clickwrap agreements.) */
     name?: string
 
-    /** Body text of Clickwrap (supports Markdown formatting). */
+    /**
+     * Body text of Clickwrap (supports Markdown formatting). Cannot be changed while the Clickwrap is in use. Create a
+     * new Clickwrap for revised terms.
+     */
     body?: string
 
     /** Use this Clickwrap for Bundles? */
@@ -200,7 +227,10 @@ declare namespace Clickwrap {
     /** Name of the Clickwrap agreement (used when selecting from multiple Clickwrap agreements.) */
     name?: string
 
-    /** Body text of Clickwrap (supports Markdown formatting). */
+    /**
+     * Body text of Clickwrap (supports Markdown formatting). Cannot be changed while the Clickwrap is in use. Create a
+     * new Clickwrap for revised terms.
+     */
     body?: string
 
     /** Use this Clickwrap for Bundles? */
