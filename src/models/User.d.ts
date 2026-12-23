@@ -2073,6 +2073,12 @@ declare namespace User {
      * to that new user.
      */
     new_owner_id?: number
+
+    /**
+     * If true, revokes all Share Links owned by the deleted user in every Workspace and Child Site, in the background.
+     * Cannot be used with `new_owner_id`.
+     */
+    revoke_bundles?: boolean
   }
 }
 

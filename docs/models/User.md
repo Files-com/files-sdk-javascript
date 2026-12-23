@@ -687,6 +687,7 @@ const user = await User.find(id)
 
 await user.delete({
   'new_owner_id': 1,
+  'revoke_bundles': false,
 })
 ```
 
@@ -694,4 +695,5 @@ await user.delete({
 
 * `id` (int64): Required - User ID.
 * `new_owner_id` (int64): Provide a User ID here to transfer ownership of certain resources such as Automations and Share Links (Bundles) to that new user.
+* `revoke_bundles` (boolean): If true, revokes all Share Links owned by the deleted user in every Workspace and Child Site, in the background. Cannot be used with `new_owner_id`.
 

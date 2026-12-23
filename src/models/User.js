@@ -1329,6 +1329,7 @@ class User {
 
   // Parameters:
   //   new_owner_id - int64 - Provide a User ID here to transfer ownership of certain resources such as Automations and Share Links (Bundles) to that new user.
+  //   revoke_bundles - boolean - If true, revokes all Share Links owned by the deleted user in every Workspace and Child Site, in the background. Cannot be used with `new_owner_id`.
   delete = async (params = {}) => {
     if (!this.attributes.id) {
       throw new errors.EmptyPropertyError('Current object has no id')
@@ -1347,6 +1348,10 @@ class User {
 
     if (params.new_owner_id !== undefined && params.new_owner_id !== null && !isInt(params.new_owner_id)) {
       throw new errors.InvalidParameterError(`Bad parameter: new_owner_id must be of type Int, received ${getType(params.new_owner_id)}`)
+    }
+
+    if (isArray(params.revoke_bundles) || isObject(params.revoke_bundles)) {
+      throw new errors.InvalidParameterError(`Bad parameter: revoke_bundles must be of type Boolean, received ${getType(params.revoke_bundles)}`)
     }
 
     if (!params.id) {
