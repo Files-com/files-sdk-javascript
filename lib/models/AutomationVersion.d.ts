@@ -763,6 +763,8 @@ declare namespace AutomationVersion {
 
         overwrite_files?: boolean
 
+        rename_on_conflict?: boolean
+
         flatten_destination_structure?: boolean
 
         exclude_pattern?: string
