@@ -63,9 +63,6 @@ declare class As2Station {
   /** Not after value of public certificate used for message security. */
   readonly public_certificate_not_after?: string | null
 
-  /** MD5 hash of private key password used for message security. */
-  readonly private_key_password_md5?: string | null
-
   /** PEM-encoded private key matching public_certificate. */
   readonly private_key?: string
 
@@ -126,9 +123,6 @@ declare class As2Station {
   /** Not after value of public certificate used for message security. */
   getPublicCertificateNotAfter(): string | null | undefined
 
-  /** MD5 hash of private key password used for message security. */
-  getPrivateKeyPasswordMd5(): string | null | undefined
-
   /** PEM-encoded private key matching public_certificate. */
   getPrivateKey(): string | undefined
 
@@ -188,9 +182,6 @@ declare class As2Station {
 
   /** Not after value of public certificate used for message security. */
   setPublicCertificateNotAfter(value: string): void
-
-  /** MD5 hash of private key password used for message security. */
-  setPrivateKeyPasswordMd5(value: string): void
 
   /** PEM-encoded private key matching public_certificate. */
   setPrivateKey(value: string): void
@@ -297,9 +288,6 @@ declare namespace As2Station {
 
     /** Not after value of public certificate used for message security. */
     public_certificate_not_after?: string | null
-
-    /** MD5 hash of private key password used for message security. */
-    private_key_password_md5?: string | null
 
     /** PEM-encoded private key matching public_certificate. */
     private_key?: string

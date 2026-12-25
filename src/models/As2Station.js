@@ -170,14 +170,6 @@ class As2Station {
     exposeAttributes(this, ['public_certificate_not_after'])
   }
 
-  // string # MD5 hash of private key password used for message security.
-  getPrivateKeyPasswordMd5 = () => this.attributes.private_key_password_md5
-
-  setPrivateKeyPasswordMd5 = value => {
-    this.attributes.private_key_password_md5 = value
-    exposeAttributes(this, ['private_key_password_md5'])
-  }
-
   // string # PEM-encoded private key matching public_certificate.
   getPrivateKey = () => this.attributes.private_key
 

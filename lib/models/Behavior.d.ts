@@ -731,22 +731,10 @@ declare namespace Behavior {
       private_key_md5?: string
 
       /**
-       * MD5 digest of the configured private key password.
-       * Returned by the API; not accepted in requests.
-       */
-      private_key_password_md5?: string
-
-      /**
        * MD5 digest of the configured signing key material.
        * Returned by the API; not accepted in requests.
        */
       signing_key_md5?: string
-
-      /**
-       * MD5 digest of the configured signing key password.
-       * Returned by the API; not accepted in requests.
-       */
-      signing_key_password_md5?: string
     }
 
     /** Lock subfolders value */
@@ -1170,12 +1158,6 @@ declare namespace Behavior {
        * Returned by the API; not accepted in requests.
        */
       private_key_md5?: string
-
-      /**
-       * MD5 digest of the configured private key password.
-       * Returned by the API; not accepted in requests.
-       */
-      private_key_password_md5?: string
     }
 
     /** Override upload filename value */

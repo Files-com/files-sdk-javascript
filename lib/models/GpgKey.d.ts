@@ -63,9 +63,6 @@ declare class GpgKey {
   /** GPG private key. */
   readonly generated_private_key?: string | null
 
-  /** GPG private key password. Only required for password protected keys. */
-  readonly private_key_password_md5?: string | null
-
   /** The GPG public key */
   readonly public_key?: string
 
@@ -136,9 +133,6 @@ declare class GpgKey {
   /** GPG private key. */
   getGeneratedPrivateKey(): string | null | undefined
 
-  /** GPG private key password. Only required for password protected keys. */
-  getPrivateKeyPasswordMd5(): string | null | undefined
-
   /** The GPG public key */
   getPublicKey(): string | undefined
 
@@ -208,9 +202,6 @@ declare class GpgKey {
 
   /** GPG private key. */
   setGeneratedPrivateKey(value: string): void
-
-  /** GPG private key password. Only required for password protected keys. */
-  setPrivateKeyPasswordMd5(value: string): void
 
   /** The GPG public key */
   setPublicKey(value: string): void
@@ -329,9 +320,6 @@ declare namespace GpgKey {
 
     /** GPG private key. */
     generated_private_key?: string | null
-
-    /** GPG private key password. Only required for password protected keys. */
-    private_key_password_md5?: string | null
 
     /** The GPG public key */
     public_key?: string

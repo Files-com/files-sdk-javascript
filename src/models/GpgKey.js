@@ -162,14 +162,6 @@ class GpgKey {
     exposeAttributes(this, ['generated_private_key'])
   }
 
-  // string # GPG private key password. Only required for password protected keys.
-  getPrivateKeyPasswordMd5 = () => this.attributes.private_key_password_md5
-
-  setPrivateKeyPasswordMd5 = value => {
-    this.attributes.private_key_password_md5 = value
-    exposeAttributes(this, ['private_key_password_md5'])
-  }
-
   // string # The GPG public key
   getPublicKey = () => this.attributes.public_key
 
