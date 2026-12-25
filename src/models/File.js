@@ -741,7 +741,7 @@ class File {
     exposeAttributes(this, ['path'])
   }
 
-  // int64 # User ID of the User who created the file/folder
+  // int64 # User ID of the User who created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
   getCreatedById = () => this.attributes.created_by_id
 
   setCreatedById = value => {
@@ -749,7 +749,7 @@ class File {
     exposeAttributes(this, ['created_by_id'])
   }
 
-  // int64 # ID of the API key that created the file/folder
+  // int64 # ID of the API key that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
   getCreatedByApiKeyId = () => this.attributes.created_by_api_key_id
 
   setCreatedByApiKeyId = value => {
@@ -757,7 +757,7 @@ class File {
     exposeAttributes(this, ['created_by_api_key_id'])
   }
 
-  // int64 # ID of the AS2 Incoming Message that created the file/folder
+  // int64 # ID of the AS2 Incoming Message that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
   getCreatedByAs2IncomingMessageId = () => this.attributes.created_by_as2_incoming_message_id
 
   setCreatedByAs2IncomingMessageId = value => {
@@ -765,7 +765,7 @@ class File {
     exposeAttributes(this, ['created_by_as2_incoming_message_id'])
   }
 
-  // int64 # ID of the Automation that created the file/folder
+  // int64 # ID of the Automation that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
   getCreatedByAutomationId = () => this.attributes.created_by_automation_id
 
   setCreatedByAutomationId = value => {
@@ -773,7 +773,7 @@ class File {
     exposeAttributes(this, ['created_by_automation_id'])
   }
 
-  // int64 # ID of the Bundle Registration that created the file/folder
+  // int64 # ID of the Bundle Registration that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
   getCreatedByBundleRegistrationId = () => this.attributes.created_by_bundle_registration_id
 
   setCreatedByBundleRegistrationId = value => {
@@ -781,7 +781,7 @@ class File {
     exposeAttributes(this, ['created_by_bundle_registration_id'])
   }
 
-  // int64 # ID of the Inbox that created the file/folder
+  // int64 # ID of the Inbox that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
   getCreatedByInboxId = () => this.attributes.created_by_inbox_id
 
   setCreatedByInboxId = value => {
@@ -789,7 +789,7 @@ class File {
     exposeAttributes(this, ['created_by_inbox_id'])
   }
 
-  // int64 # ID of the Remote Server that created the file/folder
+  // int64 # ID of the Remote Server that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
   getCreatedByRemoteServerId = () => this.attributes.created_by_remote_server_id
 
   setCreatedByRemoteServerId = value => {
@@ -797,7 +797,7 @@ class File {
     exposeAttributes(this, ['created_by_remote_server_id'])
   }
 
-  // int64 # ID of the Sync that created the file/folder
+  // int64 # ID of the Sync that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
   getCreatedBySyncId = () => this.attributes.created_by_sync_id
 
   setCreatedBySyncId = value => {
@@ -840,7 +840,7 @@ class File {
   // date-time # File created date/time
   getCreatedAt = () => this.attributes.created_at
 
-  // int64 # User ID of the User who last modified the file/folder
+  // int64 # User ID of the User who last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
   getLastModifiedById = () => this.attributes.last_modified_by_id
 
   setLastModifiedById = value => {
@@ -848,7 +848,7 @@ class File {
     exposeAttributes(this, ['last_modified_by_id'])
   }
 
-  // int64 # ID of the API key that last modified the file/folder
+  // int64 # ID of the API key that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
   getLastModifiedByApiKeyId = () => this.attributes.last_modified_by_api_key_id
 
   setLastModifiedByApiKeyId = value => {
@@ -856,7 +856,7 @@ class File {
     exposeAttributes(this, ['last_modified_by_api_key_id'])
   }
 
-  // int64 # ID of the Automation that last modified the file/folder
+  // int64 # ID of the Automation that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
   getLastModifiedByAutomationId = () => this.attributes.last_modified_by_automation_id
 
   setLastModifiedByAutomationId = value => {
@@ -864,7 +864,7 @@ class File {
     exposeAttributes(this, ['last_modified_by_automation_id'])
   }
 
-  // int64 # ID of the Bundle Registration that last modified the file/folder
+  // int64 # ID of the Bundle Registration that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
   getLastModifiedByBundleRegistrationId = () => this.attributes.last_modified_by_bundle_registration_id
 
   setLastModifiedByBundleRegistrationId = value => {
@@ -872,7 +872,7 @@ class File {
     exposeAttributes(this, ['last_modified_by_bundle_registration_id'])
   }
 
-  // int64 # ID of the Remote Server that last modified the file/folder
+  // int64 # ID of the Remote Server that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
   getLastModifiedByRemoteServerId = () => this.attributes.last_modified_by_remote_server_id
 
   setLastModifiedByRemoteServerId = value => {
@@ -880,7 +880,7 @@ class File {
     exposeAttributes(this, ['last_modified_by_remote_server_id'])
   }
 
-  // int64 # ID of the Sync that last modified the file/folder
+  // int64 # ID of the Sync that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
   getLastModifiedBySyncId = () => this.attributes.last_modified_by_sync_id
 
   setLastModifiedBySyncId = value => {

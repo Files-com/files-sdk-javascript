@@ -30,28 +30,60 @@ declare class Folder {
    */
   readonly path?: string | null
 
-  /** User ID of the User who created the file/folder */
+  /**
+   * User ID of the User who created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+   * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+   * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   readonly created_by_id?: number | null
 
-  /** ID of the API key that created the file/folder */
+  /**
+   * ID of the API key that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+   * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+   * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   readonly created_by_api_key_id?: number | null
 
-  /** ID of the AS2 Incoming Message that created the file/folder */
+  /**
+   * ID of the AS2 Incoming Message that created the file/folder. Returned only to site-wide API keys, Site Admins,
+   * Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces.
+   * Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   readonly created_by_as2_incoming_message_id?: number | null
 
-  /** ID of the Automation that created the file/folder */
+  /**
+   * ID of the Automation that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+   * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+   * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   readonly created_by_automation_id?: number | null
 
-  /** ID of the Bundle Registration that created the file/folder */
+  /**
+   * ID of the Bundle Registration that created the file/folder. Returned only to site-wide API keys, Site Admins,
+   * Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces.
+   * Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   readonly created_by_bundle_registration_id?: number | null
 
-  /** ID of the Inbox that created the file/folder */
+  /**
+   * ID of the Inbox that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+   * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+   * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   readonly created_by_inbox_id?: number | null
 
-  /** ID of the Remote Server that created the file/folder */
+  /**
+   * ID of the Remote Server that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only
+   * Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not
+   * returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   readonly created_by_remote_server_id?: number | null
 
-  /** ID of the Sync that created the file/folder */
+  /**
+   * ID of the Sync that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+   * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+   * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   readonly created_by_sync_id?: number | null
 
   /**
@@ -71,22 +103,46 @@ declare class Folder {
   /** File created date/time */
   readonly created_at?: Files.DateTimeString | null
 
-  /** User ID of the User who last modified the file/folder */
+  /**
+   * User ID of the User who last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only
+   * Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not
+   * returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   readonly last_modified_by_id?: number | null
 
-  /** ID of the API key that last modified the file/folder */
+  /**
+   * ID of the API key that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only
+   * Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not
+   * returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   readonly last_modified_by_api_key_id?: number | null
 
-  /** ID of the Automation that last modified the file/folder */
+  /**
+   * ID of the Automation that last modified the file/folder. Returned only to site-wide API keys, Site Admins,
+   * Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces.
+   * Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   readonly last_modified_by_automation_id?: number | null
 
-  /** ID of the Bundle Registration that last modified the file/folder */
+  /**
+   * ID of the Bundle Registration that last modified the file/folder. Returned only to site-wide API keys, Site Admins,
+   * Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces.
+   * Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   readonly last_modified_by_bundle_registration_id?: number | null
 
-  /** ID of the Remote Server that last modified the file/folder */
+  /**
+   * ID of the Remote Server that last modified the file/folder. Returned only to site-wide API keys, Site Admins,
+   * Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces.
+   * Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   readonly last_modified_by_remote_server_id?: number | null
 
-  /** ID of the Sync that last modified the file/folder */
+  /**
+   * ID of the Sync that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+   * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+   * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   readonly last_modified_by_sync_id?: number | null
 
   /**
@@ -155,28 +211,60 @@ declare class Folder {
    */
   getPath(): string | null | undefined
 
-  /** User ID of the User who created the file/folder */
+  /**
+   * User ID of the User who created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+   * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+   * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   getCreatedById(): number | null | undefined
 
-  /** ID of the API key that created the file/folder */
+  /**
+   * ID of the API key that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+   * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+   * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   getCreatedByApiKeyId(): number | null | undefined
 
-  /** ID of the AS2 Incoming Message that created the file/folder */
+  /**
+   * ID of the AS2 Incoming Message that created the file/folder. Returned only to site-wide API keys, Site Admins,
+   * Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces.
+   * Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   getCreatedByAs2IncomingMessageId(): number | null | undefined
 
-  /** ID of the Automation that created the file/folder */
+  /**
+   * ID of the Automation that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+   * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+   * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   getCreatedByAutomationId(): number | null | undefined
 
-  /** ID of the Bundle Registration that created the file/folder */
+  /**
+   * ID of the Bundle Registration that created the file/folder. Returned only to site-wide API keys, Site Admins,
+   * Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces.
+   * Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   getCreatedByBundleRegistrationId(): number | null | undefined
 
-  /** ID of the Inbox that created the file/folder */
+  /**
+   * ID of the Inbox that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+   * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+   * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   getCreatedByInboxId(): number | null | undefined
 
-  /** ID of the Remote Server that created the file/folder */
+  /**
+   * ID of the Remote Server that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only
+   * Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not
+   * returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   getCreatedByRemoteServerId(): number | null | undefined
 
-  /** ID of the Sync that created the file/folder */
+  /**
+   * ID of the Sync that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+   * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+   * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   getCreatedBySyncId(): number | null | undefined
 
   /**
@@ -196,22 +284,46 @@ declare class Folder {
   /** File created date/time */
   getCreatedAt(): Files.DateTimeString | null | undefined
 
-  /** User ID of the User who last modified the file/folder */
+  /**
+   * User ID of the User who last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only
+   * Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not
+   * returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   getLastModifiedById(): number | null | undefined
 
-  /** ID of the API key that last modified the file/folder */
+  /**
+   * ID of the API key that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only
+   * Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not
+   * returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   getLastModifiedByApiKeyId(): number | null | undefined
 
-  /** ID of the Automation that last modified the file/folder */
+  /**
+   * ID of the Automation that last modified the file/folder. Returned only to site-wide API keys, Site Admins,
+   * Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces.
+   * Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   getLastModifiedByAutomationId(): number | null | undefined
 
-  /** ID of the Bundle Registration that last modified the file/folder */
+  /**
+   * ID of the Bundle Registration that last modified the file/folder. Returned only to site-wide API keys, Site Admins,
+   * Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces.
+   * Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   getLastModifiedByBundleRegistrationId(): number | null | undefined
 
-  /** ID of the Remote Server that last modified the file/folder */
+  /**
+   * ID of the Remote Server that last modified the file/folder. Returned only to site-wide API keys, Site Admins,
+   * Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces.
+   * Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   getLastModifiedByRemoteServerId(): number | null | undefined
 
-  /** ID of the Sync that last modified the file/folder */
+  /**
+   * ID of the Sync that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+   * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+   * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   getLastModifiedBySyncId(): number | null | undefined
 
   /**
@@ -280,28 +392,60 @@ declare class Folder {
    */
   setPath(value: string): void
 
-  /** User ID of the User who created the file/folder */
+  /**
+   * User ID of the User who created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+   * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+   * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   setCreatedById(value: number): void
 
-  /** ID of the API key that created the file/folder */
+  /**
+   * ID of the API key that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+   * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+   * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   setCreatedByApiKeyId(value: number): void
 
-  /** ID of the AS2 Incoming Message that created the file/folder */
+  /**
+   * ID of the AS2 Incoming Message that created the file/folder. Returned only to site-wide API keys, Site Admins,
+   * Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces.
+   * Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   setCreatedByAs2IncomingMessageId(value: number): void
 
-  /** ID of the Automation that created the file/folder */
+  /**
+   * ID of the Automation that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+   * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+   * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   setCreatedByAutomationId(value: number): void
 
-  /** ID of the Bundle Registration that created the file/folder */
+  /**
+   * ID of the Bundle Registration that created the file/folder. Returned only to site-wide API keys, Site Admins,
+   * Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces.
+   * Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   setCreatedByBundleRegistrationId(value: number): void
 
-  /** ID of the Inbox that created the file/folder */
+  /**
+   * ID of the Inbox that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+   * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+   * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   setCreatedByInboxId(value: number): void
 
-  /** ID of the Remote Server that created the file/folder */
+  /**
+   * ID of the Remote Server that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only
+   * Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not
+   * returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   setCreatedByRemoteServerId(value: number): void
 
-  /** ID of the Sync that created the file/folder */
+  /**
+   * ID of the Sync that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+   * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+   * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   setCreatedBySyncId(value: number): void
 
   /**
@@ -318,22 +462,46 @@ declare class Folder {
   /** File/Folder size */
   setSize(value: number): void
 
-  /** User ID of the User who last modified the file/folder */
+  /**
+   * User ID of the User who last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only
+   * Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not
+   * returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   setLastModifiedById(value: number): void
 
-  /** ID of the API key that last modified the file/folder */
+  /**
+   * ID of the API key that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only
+   * Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not
+   * returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   setLastModifiedByApiKeyId(value: number): void
 
-  /** ID of the Automation that last modified the file/folder */
+  /**
+   * ID of the Automation that last modified the file/folder. Returned only to site-wide API keys, Site Admins,
+   * Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces.
+   * Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   setLastModifiedByAutomationId(value: number): void
 
-  /** ID of the Bundle Registration that last modified the file/folder */
+  /**
+   * ID of the Bundle Registration that last modified the file/folder. Returned only to site-wide API keys, Site Admins,
+   * Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces.
+   * Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   setLastModifiedByBundleRegistrationId(value: number): void
 
-  /** ID of the Remote Server that last modified the file/folder */
+  /**
+   * ID of the Remote Server that last modified the file/folder. Returned only to site-wide API keys, Site Admins,
+   * Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces.
+   * Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   setLastModifiedByRemoteServerId(value: number): void
 
-  /** ID of the Sync that last modified the file/folder */
+  /**
+   * ID of the Sync that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+   * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+   * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+   */
   setLastModifiedBySyncId(value: number): void
 
   /**
@@ -430,28 +598,60 @@ declare namespace Folder {
      */
     path?: string | null
 
-    /** User ID of the User who created the file/folder */
+    /**
+     * User ID of the User who created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+     * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+     * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+     */
     created_by_id?: number | null
 
-    /** ID of the API key that created the file/folder */
+    /**
+     * ID of the API key that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+     * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+     * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+     */
     created_by_api_key_id?: number | null
 
-    /** ID of the AS2 Incoming Message that created the file/folder */
+    /**
+     * ID of the AS2 Incoming Message that created the file/folder. Returned only to site-wide API keys, Site Admins,
+     * Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom
+     * Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+     */
     created_by_as2_incoming_message_id?: number | null
 
-    /** ID of the Automation that created the file/folder */
+    /**
+     * ID of the Automation that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only
+     * Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not
+     * returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+     */
     created_by_automation_id?: number | null
 
-    /** ID of the Bundle Registration that created the file/folder */
+    /**
+     * ID of the Bundle Registration that created the file/folder. Returned only to site-wide API keys, Site Admins,
+     * Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom
+     * Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+     */
     created_by_bundle_registration_id?: number | null
 
-    /** ID of the Inbox that created the file/folder */
+    /**
+     * ID of the Inbox that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+     * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+     * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+     */
     created_by_inbox_id?: number | null
 
-    /** ID of the Remote Server that created the file/folder */
+    /**
+     * ID of the Remote Server that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only
+     * Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not
+     * returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+     */
     created_by_remote_server_id?: number | null
 
-    /** ID of the Sync that created the file/folder */
+    /**
+     * ID of the Sync that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site
+     * Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned
+     * for files on another Site opened through Connected Sites or a Files.com Remote Server.
+     */
     created_by_sync_id?: number | null
 
     /**
@@ -471,22 +671,46 @@ declare namespace Folder {
     /** File created date/time */
     created_at?: Files.DateTimeString | null
 
-    /** User ID of the User who last modified the file/folder */
+    /**
+     * User ID of the User who last modified the file/folder. Returned only to site-wide API keys, Site Admins,
+     * Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom
+     * Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+     */
     last_modified_by_id?: number | null
 
-    /** ID of the API key that last modified the file/folder */
+    /**
+     * ID of the API key that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only
+     * Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not
+     * returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+     */
     last_modified_by_api_key_id?: number | null
 
-    /** ID of the Automation that last modified the file/folder */
+    /**
+     * ID of the Automation that last modified the file/folder. Returned only to site-wide API keys, Site Admins,
+     * Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom
+     * Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+     */
     last_modified_by_automation_id?: number | null
 
-    /** ID of the Bundle Registration that last modified the file/folder */
+    /**
+     * ID of the Bundle Registration that last modified the file/folder. Returned only to site-wide API keys, Site
+     * Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom
+     * Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+     */
     last_modified_by_bundle_registration_id?: number | null
 
-    /** ID of the Remote Server that last modified the file/folder */
+    /**
+     * ID of the Remote Server that last modified the file/folder. Returned only to site-wide API keys, Site Admins,
+     * Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom
+     * Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+     */
     last_modified_by_remote_server_id?: number | null
 
-    /** ID of the Sync that last modified the file/folder */
+    /**
+     * ID of the Sync that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only
+     * Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not
+     * returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+     */
     last_modified_by_sync_id?: number | null
 
     /**
