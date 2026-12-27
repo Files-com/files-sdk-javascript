@@ -700,7 +700,10 @@ declare namespace Expectation {
     /** Allowed file extensions. */
     extensions?: string[]
 
-    /** Regular expression matched against each file's basename. Uses Ruby regular expression syntax. */
+    /**
+     * Regular expression matched against each file's basename. Uses Ruby regular expression syntax. A basename
+     * containing a carriage return or line feed never matches.
+     */
     filename_regex?: string
 
     /** Combined size of matched files, in bytes. exact cannot be combined with min or max. min must not exceed max. */
@@ -721,7 +724,10 @@ declare namespace Expectation {
         /** Allowed extensions for files matching this entry. */
         extensions?: string[]
 
-        /** Regular expression matched against each matching file's basename. Uses Ruby regular expression syntax. */
+        /**
+         * Regular expression matched against each matching file's basename. Uses Ruby regular expression syntax. A
+         * basename containing a carriage return or line feed never matches.
+         */
         filename_regex?: string
 
         /** Size of each matching file, in bytes. exact cannot be combined with min or max. min must not exceed max. */
