@@ -93,7 +93,10 @@ declare class RemoteServer {
   /** If set, all communications with this remote server are made through the provided region. */
   readonly pinned_region?: string | null
 
-  /** ID of Remote Server Credential, if applicable. */
+  /**
+   * ID of Remote Server Credential, if applicable. Except for Agent Remote Servers, changing where the Remote Server
+   * connects clears this unless it is provided with the change.
+   */
   readonly remote_server_credential_id?: number | null
 
   /** S3 bucket name */
@@ -497,7 +500,10 @@ declare class RemoteServer {
   /** If set, all communications with this remote server are made through the provided region. */
   getPinnedRegion(): string | null | undefined
 
-  /** ID of Remote Server Credential, if applicable. */
+  /**
+   * ID of Remote Server Credential, if applicable. Except for Agent Remote Servers, changing where the Remote Server
+   * connects clears this unless it is provided with the change.
+   */
   getRemoteServerCredentialId(): number | null | undefined
 
   /** S3 bucket name */
@@ -901,7 +907,10 @@ declare class RemoteServer {
   /** If set, all communications with this remote server are made through the provided region. */
   setPinnedRegion(value: string): void
 
-  /** ID of Remote Server Credential, if applicable. */
+  /**
+   * ID of Remote Server Credential, if applicable. Except for Agent Remote Servers, changing where the Remote Server
+   * connects clears this unless it is provided with the change.
+   */
   setRemoteServerCredentialId(value: number): void
 
   /** S3 bucket name */
@@ -1365,7 +1374,10 @@ declare namespace RemoteServer {
     /** If set, all communications with this remote server are made through the provided region. */
     pinned_region?: string | null
 
-    /** ID of Remote Server Credential, if applicable. */
+    /**
+     * ID of Remote Server Credential, if applicable. Except for Agent Remote Servers, changing where the Remote Server
+     * connects clears this unless it is provided with the change.
+     */
     remote_server_credential_id?: number | null
 
     /** S3 bucket name */
@@ -2006,7 +2018,10 @@ declare namespace RemoteServer {
      */
     upload_staging_path?: string
 
-    /** ID of Remote Server Credential, if applicable. */
+    /**
+     * ID of Remote Server Credential, if applicable. Except for Agent Remote Servers, changing where the Remote Server
+     * connects clears this unless it is provided with the change.
+     */
     remote_server_credential_id?: number
 
     /** AWS IAM Role ARN for AssumeRole authentication. */
@@ -2344,7 +2359,10 @@ declare namespace RemoteServer {
      */
     upload_staging_path?: string
 
-    /** ID of Remote Server Credential, if applicable. */
+    /**
+     * ID of Remote Server Credential, if applicable. Except for Agent Remote Servers, changing where the Remote Server
+     * connects clears this unless it is provided with the change.
+     */
     remote_server_credential_id?: number
 
     /** AWS IAM Role ARN for AssumeRole authentication. */

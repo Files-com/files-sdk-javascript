@@ -190,16 +190,16 @@ class SsoStrategy {
   // string # Username domain that can publicly discover this SSO provider on this site. Set to null to turn off discovery.
   getPublicSsoDomain = () => this.attributes.public_sso_domain
 
-  // string # LDAP host
+  // string # LDAP host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with the change.
   getLdapHost = () => this.attributes.ldap_host
 
-  // string # LDAP backup host
+  // string # LDAP backup host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with the change.
   getLdapHost2 = () => this.attributes.ldap_host_2
 
-  // string # LDAP backup host
+  // string # LDAP backup host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with the change.
   getLdapHost3 = () => this.attributes.ldap_host_3
 
-  // int64 # LDAP port
+  // int64 # LDAP port. Changing this clears the saved LDAP password unless ldap_password is provided with the change.
   getLdapPort = () => this.attributes.ldap_port
 
   // boolean # Use LDAP server settings for scheduled provisioning while using this SSO provider for authentication?

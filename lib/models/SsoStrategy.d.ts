@@ -176,16 +176,25 @@ declare class SsoStrategy {
   /** Username domain that can publicly discover this SSO provider on this site. Set to null to turn off discovery. */
   readonly public_sso_domain?: string | null
 
-  /** LDAP host */
+  /**
+   * LDAP host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with the
+   * change.
+   */
   readonly ldap_host?: string | null
 
-  /** LDAP backup host */
+  /**
+   * LDAP backup host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with
+   * the change.
+   */
   readonly ldap_host_2?: string | null
 
-  /** LDAP backup host */
+  /**
+   * LDAP backup host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with
+   * the change.
+   */
   readonly ldap_host_3?: string | null
 
-  /** LDAP port */
+  /** LDAP port. Changing this clears the saved LDAP password unless ldap_password is provided with the change. */
   readonly ldap_port?: number | null
 
   /** Use LDAP server settings for scheduled provisioning while using this SSO provider for authentication? */
@@ -364,16 +373,25 @@ declare class SsoStrategy {
   /** Username domain that can publicly discover this SSO provider on this site. Set to null to turn off discovery. */
   getPublicSsoDomain(): string | null | undefined
 
-  /** LDAP host */
+  /**
+   * LDAP host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with the
+   * change.
+   */
   getLdapHost(): string | null | undefined
 
-  /** LDAP backup host */
+  /**
+   * LDAP backup host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with
+   * the change.
+   */
   getLdapHost2(): string | null | undefined
 
-  /** LDAP backup host */
+  /**
+   * LDAP backup host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with
+   * the change.
+   */
   getLdapHost3(): string | null | undefined
 
-  /** LDAP port */
+  /** LDAP port. Changing this clears the saved LDAP password unless ldap_password is provided with the change. */
   getLdapPort(): number | null | undefined
 
   /** Use LDAP server settings for scheduled provisioning while using this SSO provider for authentication? */
@@ -587,16 +605,25 @@ declare namespace SsoStrategy {
     /** Username domain that can publicly discover this SSO provider on this site. Set to null to turn off discovery. */
     public_sso_domain?: string | null
 
-    /** LDAP host */
+    /**
+     * LDAP host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with the
+     * change.
+     */
     ldap_host?: string | null
 
-    /** LDAP backup host */
+    /**
+     * LDAP backup host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided
+     * with the change.
+     */
     ldap_host_2?: string | null
 
-    /** LDAP backup host */
+    /**
+     * LDAP backup host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided
+     * with the change.
+     */
     ldap_host_3?: string | null
 
-    /** LDAP port */
+    /** LDAP port. Changing this clears the saved LDAP password unless ldap_password is provided with the change. */
     ldap_port?: number | null
 
     /** Use LDAP server settings for scheduled provisioning while using this SSO provider for authentication? */

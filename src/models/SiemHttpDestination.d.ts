@@ -30,7 +30,9 @@ declare class SiemHttpDestination {
   /** Destination Type */
   readonly destination_type?: 'generic' | 'splunk' | 'azure_legacy' | 'qradar' | 'sumo' | 'rapid7' | 'solar_winds' | 'new_relic' | 'datadog' | 'azure' | 'file' | 'crowdstrike' | 'splunk_compatible' | Files.OtherString | null
 
-  /** Destination Url */
+  /**
+   * Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
+   */
   readonly destination_url?: string | null
 
   /** Applicable only for destination type: file. Destination folder path on Files.com. */
@@ -222,7 +224,9 @@ declare class SiemHttpDestination {
   /** Destination Type */
   getDestinationType(): 'generic' | 'splunk' | 'azure_legacy' | 'qradar' | 'sumo' | 'rapid7' | 'solar_winds' | 'new_relic' | 'datadog' | 'azure' | 'file' | 'crowdstrike' | 'splunk_compatible' | Files.OtherString | null | undefined
 
-  /** Destination Url */
+  /**
+   * Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
+   */
   getDestinationUrl(): string | null | undefined
 
   /** Applicable only for destination type: file. Destination folder path on Files.com. */
@@ -414,7 +418,9 @@ declare class SiemHttpDestination {
   /** Destination Type */
   setDestinationType(value: 'generic' | 'splunk' | 'azure_legacy' | 'qradar' | 'sumo' | 'rapid7' | 'solar_winds' | 'new_relic' | 'datadog' | 'azure' | 'file' | 'crowdstrike' | 'splunk_compatible'): void
 
-  /** Destination Url */
+  /**
+   * Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
+   */
   setDestinationUrl(value: string): void
 
   /** Applicable only for destination type: file. Destination folder path on Files.com. */
@@ -655,7 +661,10 @@ declare namespace SiemHttpDestination {
     /** Destination Type */
     destination_type?: 'generic' | 'splunk' | 'azure_legacy' | 'qradar' | 'sumo' | 'rapid7' | 'solar_winds' | 'new_relic' | 'datadog' | 'azure' | 'file' | 'crowdstrike' | 'splunk_compatible' | Files.OtherString | null
 
-    /** Destination Url */
+    /**
+     * Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the
+     * change.
+     */
     destination_url?: string | null
 
     /** Applicable only for destination type: file. Destination folder path on Files.com. */
@@ -958,7 +967,10 @@ declare namespace SiemHttpDestination {
     /** Destination Type */
     destination_type: 'generic' | 'splunk' | 'azure_legacy' | 'qradar' | 'sumo' | 'rapid7' | 'solar_winds' | 'new_relic' | 'datadog' | 'azure' | 'file' | 'crowdstrike' | 'splunk_compatible'
 
-    /** Destination Url */
+    /**
+     * Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the
+     * change.
+     */
     destination_url?: string
   }
 
@@ -969,7 +981,10 @@ declare namespace SiemHttpDestination {
     /** Destination Type */
     destination_type?: 'generic' | 'splunk' | 'azure_legacy' | 'qradar' | 'sumo' | 'rapid7' | 'solar_winds' | 'new_relic' | 'datadog' | 'azure' | 'file' | 'crowdstrike' | 'splunk_compatible'
 
-    /** Destination Url */
+    /**
+     * Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the
+     * change.
+     */
     destination_url?: string
 
     /** Name for this Destination */
@@ -1181,7 +1196,10 @@ declare namespace SiemHttpDestination {
     /** Destination Type */
     destination_type?: 'generic' | 'splunk' | 'azure_legacy' | 'qradar' | 'sumo' | 'rapid7' | 'solar_winds' | 'new_relic' | 'datadog' | 'azure' | 'file' | 'crowdstrike' | 'splunk_compatible'
 
-    /** Destination Url */
+    /**
+     * Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the
+     * change.
+     */
     destination_url?: string
   }
 
