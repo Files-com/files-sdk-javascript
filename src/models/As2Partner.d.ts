@@ -59,8 +59,8 @@ declare class As2Partner {
    * affect MDN storage; all MDNs received from a partner are always stored. `none`: MDN is stored for informational
    * purposes only, a successful HTTPS transfer is a successful AS2 transfer. `weak`: Inspect the MDN for MIC and
    * Disposition only. `normal`: `weak` plus validate MDN signature matches body, `strict`: `normal` but do not allow
-   * signatures from self-signed or incorrectly purposed certificates. `auto`: Automatically set the correct value for
-   * this setting based on next mdn received.
+   * signatures from expired or incorrectly purposed certificates. `auto`: Automatically set the correct value for this
+   * setting based on next mdn received.
    */
   readonly mdn_validation_level?: 'none' | 'weak' | 'normal' | 'strict' | 'auto' | Files.OtherString | null
 
@@ -153,8 +153,8 @@ declare class As2Partner {
    * affect MDN storage; all MDNs received from a partner are always stored. `none`: MDN is stored for informational
    * purposes only, a successful HTTPS transfer is a successful AS2 transfer. `weak`: Inspect the MDN for MIC and
    * Disposition only. `normal`: `weak` plus validate MDN signature matches body, `strict`: `normal` but do not allow
-   * signatures from self-signed or incorrectly purposed certificates. `auto`: Automatically set the correct value for
-   * this setting based on next mdn received.
+   * signatures from expired or incorrectly purposed certificates. `auto`: Automatically set the correct value for this
+   * setting based on next mdn received.
    */
   getMdnValidationLevel(): 'none' | 'weak' | 'normal' | 'strict' | 'auto' | Files.OtherString | null | undefined
 
@@ -247,8 +247,8 @@ declare class As2Partner {
    * affect MDN storage; all MDNs received from a partner are always stored. `none`: MDN is stored for informational
    * purposes only, a successful HTTPS transfer is a successful AS2 transfer. `weak`: Inspect the MDN for MIC and
    * Disposition only. `normal`: `weak` plus validate MDN signature matches body, `strict`: `normal` but do not allow
-   * signatures from self-signed or incorrectly purposed certificates. `auto`: Automatically set the correct value for
-   * this setting based on next mdn received.
+   * signatures from expired or incorrectly purposed certificates. `auto`: Automatically set the correct value for this
+   * setting based on next mdn received.
    */
   setMdnValidationLevel(value: 'none' | 'weak' | 'normal' | 'strict' | 'auto'): void
 
@@ -387,7 +387,7 @@ declare namespace As2Partner {
      * affect MDN storage; all MDNs received from a partner are always stored. `none`: MDN is stored for informational
      * purposes only, a successful HTTPS transfer is a successful AS2 transfer. `weak`: Inspect the MDN for MIC and
      * Disposition only. `normal`: `weak` plus validate MDN signature matches body, `strict`: `normal` but do not allow
-     * signatures from self-signed or incorrectly purposed certificates. `auto`: Automatically set the correct value for
+     * signatures from expired or incorrectly purposed certificates. `auto`: Automatically set the correct value for
      * this setting based on next mdn received.
      */
     mdn_validation_level?: 'none' | 'weak' | 'normal' | 'strict' | 'auto' | Files.OtherString | null
@@ -484,7 +484,7 @@ declare namespace As2Partner {
      * affect MDN storage; all MDNs received from a partner are always stored. `none`: MDN is stored for informational
      * purposes only, a successful HTTPS transfer is a successful AS2 transfer. `weak`: Inspect the MDN for MIC and
      * Disposition only. `normal`: `weak` plus validate MDN signature matches body, `strict`: `normal` but do not allow
-     * signatures from self-signed or incorrectly purposed certificates. `auto`: Automatically set the correct value for
+     * signatures from expired or incorrectly purposed certificates. `auto`: Automatically set the correct value for
      * this setting based on next mdn received.
      */
     mdn_validation_level?: 'none' | 'weak' | 'normal' | 'strict' | 'auto'
@@ -556,7 +556,7 @@ declare namespace As2Partner {
      * affect MDN storage; all MDNs received from a partner are always stored. `none`: MDN is stored for informational
      * purposes only, a successful HTTPS transfer is a successful AS2 transfer. `weak`: Inspect the MDN for MIC and
      * Disposition only. `normal`: `weak` plus validate MDN signature matches body, `strict`: `normal` but do not allow
-     * signatures from self-signed or incorrectly purposed certificates. `auto`: Automatically set the correct value for
+     * signatures from expired or incorrectly purposed certificates. `auto`: Automatically set the correct value for
      * this setting based on next mdn received.
      */
     mdn_validation_level?: 'none' | 'weak' | 'normal' | 'strict' | 'auto'
