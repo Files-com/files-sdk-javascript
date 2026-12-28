@@ -117,7 +117,6 @@ class AiAssistantPersonality {
   //   name - string - AI Assistant Personality name.
   //   system_prompt - string - System prompt injected into the in-app AI Assistant.
   //   use_by_default - boolean - Whether this personality is the default personality for the Workspace.
-  //   workspace_id - int64 - Workspace ID. `0` means the default workspace.
   update = async (params = {}) => {
     if (!this.attributes.id) {
       throw new errors.EmptyPropertyError('Current object has no id')
@@ -148,10 +147,6 @@ class AiAssistantPersonality {
 
     if (isArray(params.use_by_default) || isObject(params.use_by_default)) {
       throw new errors.InvalidParameterError(`Bad parameter: use_by_default must be of type Boolean, received ${getType(params.use_by_default)}`)
-    }
-
-    if (params.workspace_id !== undefined && params.workspace_id !== null && !isInt(params.workspace_id)) {
-      throw new errors.InvalidParameterError(`Bad parameter: workspace_id must be of type Int, received ${getType(params.workspace_id)}`)
     }
 
     if (!params.id) {

@@ -60,10 +60,10 @@ await EventChannel.find(id)
 ```
 await EventChannel.create({
   'name': "example",
-  'workspace_id': 1,
   'description': "example",
   'enabled': true,
   'default_channel': true,
+  'workspace_id': 1,
 })
 ```
 
@@ -71,10 +71,10 @@ await EventChannel.create({
 ### Parameters
 
 * `name` (string): Required - Event Channel name.
-* `workspace_id` (int64): Workspace ID. 0 means the default workspace.
 * `description` (string): Event Channel description.
 * `enabled` (boolean): Whether this Event Channel can dispatch events.
 * `default_channel` (boolean): Whether this Event Channel is the default destination for newly published events.
+* `workspace_id` (int64): Workspace ID. 0 means the default workspace.
 
 ---
 
@@ -85,7 +85,6 @@ const event_channel = await EventChannel.find(id)
 
 await event_channel.update({
   'name': "example",
-  'workspace_id': 1,
   'description': "example",
   'enabled': true,
   'default_channel': true,
@@ -96,7 +95,6 @@ await event_channel.update({
 
 * `id` (int64): Required - Event Channel ID.
 * `name` (string): Event Channel name.
-* `workspace_id` (int64): Workspace ID. 0 means the default workspace.
 * `description` (string): Event Channel description.
 * `enabled` (boolean): Whether this Event Channel can dispatch events.
 * `default_channel` (boolean): Whether this Event Channel is the default destination for newly published events.

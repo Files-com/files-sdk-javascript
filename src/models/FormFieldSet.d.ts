@@ -255,9 +255,6 @@ declare namespace FormFieldSet {
      */
     require_complete_metadata_capture?: boolean
 
-    /** Workspace ID */
-    workspace_id?: number
-
     /** Skip validating form email */
     skip_email?: boolean
 
@@ -278,6 +275,9 @@ declare namespace FormFieldSet {
      * - `default_option`: Default option to be preselected in dropdown, radio, or multi_select.
      */
     form_fields?: FormFieldSet.FormFields
+
+    /** Workspace ID */
+    workspace_id?: number
   }
 
   interface UpdateParams {
@@ -289,9 +289,6 @@ declare namespace FormFieldSet {
      * capture
      */
     require_complete_metadata_capture?: boolean
-
-    /** Workspace ID */
-    workspace_id?: number
 
     /** Skip validating form email */
     skip_email?: boolean

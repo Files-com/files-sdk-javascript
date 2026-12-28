@@ -149,7 +149,6 @@ class FormFieldSet {
   // Parameters:
   //   title - string - Title to be displayed
   //   require_complete_metadata_capture - boolean - Reject answers over 1024 characters or more than 32 answered custom fields to ensure complete file metadata capture
-  //   workspace_id - int64 - Workspace ID
   //   skip_email - boolean - Skip validating form email
   //   skip_name - boolean - Skip validating form name
   //   skip_company - boolean - Skip validating company
@@ -176,10 +175,6 @@ class FormFieldSet {
 
     if (isArray(params.require_complete_metadata_capture) || isObject(params.require_complete_metadata_capture)) {
       throw new errors.InvalidParameterError(`Bad parameter: require_complete_metadata_capture must be of type Boolean, received ${getType(params.require_complete_metadata_capture)}`)
-    }
-
-    if (params.workspace_id !== undefined && params.workspace_id !== null && !isInt(params.workspace_id)) {
-      throw new errors.InvalidParameterError(`Bad parameter: workspace_id must be of type Int, received ${getType(params.workspace_id)}`)
     }
 
     if (isArray(params.skip_email) || isObject(params.skip_email)) {
@@ -315,11 +310,11 @@ class FormFieldSet {
   //   user_id - int64 - User ID.  Provide a value of `0` to operate the current session's user.
   //   title - string - Title to be displayed
   //   require_complete_metadata_capture - boolean - Reject answers over 1024 characters or more than 32 answered custom fields to ensure complete file metadata capture
-  //   workspace_id - int64 - Workspace ID
   //   skip_email - boolean - Skip validating form email
   //   skip_name - boolean - Skip validating form name
   //   skip_company - boolean - Skip validating company
   //   form_fields - array(object)
+  //   workspace_id - int64 - Workspace ID
   static create = async (params = {}, options = {}) => {
     if (params.user_id !== undefined && params.user_id !== null && !isInt(params.user_id)) {
       throw new errors.InvalidParameterError(`Bad parameter: user_id must be of type Int, received ${getType(params.user_id)}`)
@@ -331,10 +326,6 @@ class FormFieldSet {
 
     if (isArray(params.require_complete_metadata_capture) || isObject(params.require_complete_metadata_capture)) {
       throw new errors.InvalidParameterError(`Bad parameter: require_complete_metadata_capture must be of type Boolean, received ${getType(params.require_complete_metadata_capture)}`)
-    }
-
-    if (params.workspace_id !== undefined && params.workspace_id !== null && !isInt(params.workspace_id)) {
-      throw new errors.InvalidParameterError(`Bad parameter: workspace_id must be of type Int, received ${getType(params.workspace_id)}`)
     }
 
     if (isArray(params.skip_email) || isObject(params.skip_email)) {
@@ -351,6 +342,10 @@ class FormFieldSet {
 
     if (params.form_fields !== undefined && params.form_fields !== null && !isArray(params.form_fields)) {
       throw new errors.InvalidParameterError(`Bad parameter: form_fields must be of type Array, received ${getType(params.form_fields)}`)
+    }
+
+    if (params.workspace_id !== undefined && params.workspace_id !== null && !isInt(params.workspace_id)) {
+      throw new errors.InvalidParameterError(`Bad parameter: workspace_id must be of type Int, received ${getType(params.workspace_id)}`)
     }
 
     const response = await Api.sendRequest('/form_field_sets', 'POST', params, options)

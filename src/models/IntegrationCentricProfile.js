@@ -100,7 +100,6 @@ class IntegrationCentricProfile {
 
   // Parameters:
   //   name - string - Profile name
-  //   workspace_id - int64 - Workspace ID
   //   expected_remote_servers - array(object) - Remote Server integrations the user is expected to add and connect. Each entry requires `server_type` and may include a display `name`.
   //   use_for_all_users - boolean - Whether this profile applies to all users in the Workspace by default
   update = async (params = {}) => {
@@ -121,10 +120,6 @@ class IntegrationCentricProfile {
 
     if (params.name !== undefined && params.name !== null && !isString(params.name)) {
       throw new errors.InvalidParameterError(`Bad parameter: name must be of type String, received ${getType(params.name)}`)
-    }
-
-    if (params.workspace_id !== undefined && params.workspace_id !== null && !isInt(params.workspace_id)) {
-      throw new errors.InvalidParameterError(`Bad parameter: workspace_id must be of type Int, received ${getType(params.workspace_id)}`)
     }
 
     if (params.expected_remote_servers !== undefined && params.expected_remote_servers !== null && !isArray(params.expected_remote_servers)) {

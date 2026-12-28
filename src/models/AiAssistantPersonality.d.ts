@@ -211,9 +211,6 @@ declare namespace AiAssistantPersonality {
 
     /** Whether this personality is the default personality for the Workspace. */
     use_by_default?: boolean
-
-    /** Workspace ID. `0` means the default workspace. */
-    workspace_id?: number
   }
 }
 

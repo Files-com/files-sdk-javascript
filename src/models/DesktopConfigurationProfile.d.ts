@@ -215,9 +215,6 @@ declare namespace DesktopConfigurationProfile {
     /** Profile name */
     name?: string
 
-    /** Workspace ID */
-    workspace_id?: number
-
     /**
      * Mount point mappings for the desktop app. Keys must be a single uppercase Windows drive letter other than A, B,
      * or C, and values are Files.com paths to mount there.

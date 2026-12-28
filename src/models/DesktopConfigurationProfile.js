@@ -108,7 +108,6 @@ class DesktopConfigurationProfile {
 
   // Parameters:
   //   name - string - Profile name
-  //   workspace_id - int64 - Workspace ID
   //   mount_mappings - object - Mount point mappings for the desktop app. Keys must be a single uppercase Windows drive letter other than A, B, or C, and values are Files.com paths to mount there.
   //   use_for_all_users - boolean - Whether this profile applies to all users in the Workspace by default
   //   disable_drive_mounting - boolean - Whether the desktop app should hide drive mounting, prevent new drive mounts, and unmount active drive mounts for users with this profile
@@ -130,10 +129,6 @@ class DesktopConfigurationProfile {
 
     if (params.name !== undefined && params.name !== null && !isString(params.name)) {
       throw new errors.InvalidParameterError(`Bad parameter: name must be of type String, received ${getType(params.name)}`)
-    }
-
-    if (params.workspace_id !== undefined && params.workspace_id !== null && !isInt(params.workspace_id)) {
-      throw new errors.InvalidParameterError(`Bad parameter: workspace_id must be of type Int, received ${getType(params.workspace_id)}`)
     }
 
     if (isArray(params.use_for_all_users) || isObject(params.use_for_all_users)) {

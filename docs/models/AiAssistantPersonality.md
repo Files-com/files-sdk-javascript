@@ -88,7 +88,6 @@ await ai_assistant_personality.update({
   'name': "Concise Assistant",
   'system_prompt': "Respond as a concise operations assistant.",
   'use_by_default': false,
-  'workspace_id': 0,
 })
 ```
 
@@ -99,7 +98,6 @@ await ai_assistant_personality.update({
 * `name` (string): AI Assistant Personality name.
 * `system_prompt` (string): System prompt injected into the in-app AI Assistant.
 * `use_by_default` (boolean): Whether this personality is the default personality for the Workspace.
-* `workspace_id` (int64): Workspace ID. `0` means the default workspace.
 
 ### Example Response
 

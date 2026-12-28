@@ -114,7 +114,6 @@ class EventChannel {
 
   // Parameters:
   //   name - string - Event Channel name.
-  //   workspace_id - int64 - Workspace ID. 0 means the default workspace.
   //   description - string - Event Channel description.
   //   enabled - boolean - Whether this Event Channel can dispatch events.
   //   default_channel - boolean - Whether this Event Channel is the default destination for newly published events.
@@ -136,10 +135,6 @@ class EventChannel {
 
     if (params.name !== undefined && params.name !== null && !isString(params.name)) {
       throw new errors.InvalidParameterError(`Bad parameter: name must be of type String, received ${getType(params.name)}`)
-    }
-
-    if (params.workspace_id !== undefined && params.workspace_id !== null && !isInt(params.workspace_id)) {
-      throw new errors.InvalidParameterError(`Bad parameter: workspace_id must be of type Int, received ${getType(params.workspace_id)}`)
     }
 
     if (params.description !== undefined && params.description !== null && !isString(params.description)) {
@@ -266,10 +261,10 @@ class EventChannel {
 
   // Parameters:
   //   name (required) - string - Event Channel name.
-  //   workspace_id - int64 - Workspace ID. 0 means the default workspace.
   //   description - string - Event Channel description.
   //   enabled - boolean - Whether this Event Channel can dispatch events.
   //   default_channel - boolean - Whether this Event Channel is the default destination for newly published events.
+  //   workspace_id - int64 - Workspace ID. 0 means the default workspace.
   static create = async (params = {}, options = {}) => {
     if (!params.name) {
       throw new errors.MissingParameterError('Parameter missing: name')
@@ -277,10 +272,6 @@ class EventChannel {
 
     if (params.name !== undefined && params.name !== null && !isString(params.name)) {
       throw new errors.InvalidParameterError(`Bad parameter: name must be of type String, received ${getType(params.name)}`)
-    }
-
-    if (params.workspace_id !== undefined && params.workspace_id !== null && !isInt(params.workspace_id)) {
-      throw new errors.InvalidParameterError(`Bad parameter: workspace_id must be of type Int, received ${getType(params.workspace_id)}`)
     }
 
     if (params.description !== undefined && params.description !== null && !isString(params.description)) {
@@ -293,6 +284,10 @@ class EventChannel {
 
     if (isArray(params.default_channel) || isObject(params.default_channel)) {
       throw new errors.InvalidParameterError(`Bad parameter: default_channel must be of type Boolean, received ${getType(params.default_channel)}`)
+    }
+
+    if (params.workspace_id !== undefined && params.workspace_id !== null && !isInt(params.workspace_id)) {
+      throw new errors.InvalidParameterError(`Bad parameter: workspace_id must be of type Int, received ${getType(params.workspace_id)}`)
     }
 
     const response = await Api.sendRequest('/event_channels', 'POST', params, options)

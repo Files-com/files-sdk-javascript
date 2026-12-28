@@ -190,9 +190,6 @@ declare namespace IntegrationCentricProfile {
     /** Profile name */
     name?: string
 
-    /** Workspace ID */
-    workspace_id?: number
-
     /**
      * Remote Server integrations the user is expected to add and connect. Each entry requires `server_type` and may
      * include a display `name`.

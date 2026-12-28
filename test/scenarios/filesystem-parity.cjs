@@ -35,7 +35,7 @@ const { inspect, isDeepStrictEqual } = require('util')
 const DEFINITION_SHA256 = '5d9b8eff0ef0724a68a458db77dc85784bb7d24436f104b98c2a2fe67086bbe0'
 const DEFINITION_FORMAT = 'files-api-scenarios'
 const DEFINITION_FORMAT_VERSION = 1
-const SWAGGER_SHA256 = 'c2b2ac6f05487f1f9ce2e715631a3fd4fc819bc7617d0c80b0d426d4f3b14d42'
+const SWAGGER_SHA256 = 'df2e53dd8a3128d4ebebcd561ae7e1d3e1ce46497699f96ff1657e473608b7cc'
 
 // The cases of the native reference, by id and in its order: the run fails unless the reference holds exactly these.
 const CASE_IDS = [

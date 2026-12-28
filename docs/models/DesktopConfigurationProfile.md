@@ -83,7 +83,6 @@ const desktop_configuration_profile = await DesktopConfigurationProfile.find(id)
 
 await desktop_configuration_profile.update({
   'name': "North America Desktop Profile",
-  'workspace_id': 1,
   'mount_mappings': {"W":"Americas"},
   'use_for_all_users': false,
   'disable_drive_mounting': false,
@@ -94,7 +93,6 @@ await desktop_configuration_profile.update({
 
 * `id` (int64): Required - Desktop Configuration Profile ID.
 * `name` (string): Profile name
-* `workspace_id` (int64): Workspace ID
 * `mount_mappings` (object): Mount point mappings for the desktop app. Keys must be a single uppercase Windows drive letter other than A, B, or C, and values are Files.com paths to mount there.
 * `use_for_all_users` (boolean): Whether this profile applies to all users in the Workspace by default
 * `disable_drive_mounting` (boolean): Whether the desktop app should hide drive mounting, prevent new drive mounts, and unmount active drive mounts for users with this profile

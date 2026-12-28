@@ -188,9 +188,6 @@ declare namespace EventChannel {
     /** Event Channel name. */
     name: string
 
-    /** Workspace ID. 0 means the default workspace. */
-    workspace_id?: number
-
     /** Event Channel description. */
     description?: string
 
@@ -199,14 +196,14 @@ declare namespace EventChannel {
 
     /** Whether this Event Channel is the default destination for newly published events. */
     default_channel?: boolean
+
+    /** Workspace ID. 0 means the default workspace. */
+    workspace_id?: number
   }
 
   interface UpdateParams {
     /** Event Channel name. */
     name?: string
-
-    /** Workspace ID. 0 means the default workspace. */
-    workspace_id?: number
 
     /** Event Channel description. */
     description?: string
