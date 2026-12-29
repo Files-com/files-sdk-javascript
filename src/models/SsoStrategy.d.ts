@@ -108,30 +108,38 @@ declare class SsoStrategy {
    */
   readonly provision_group_required?: string | null
 
-  /** Comma-separated list of group names whose members will be created with email_signup authentication. */
+  /**
+   * Comma-separated list of group names whose members sign in with email_signup authentication instead of SSO. Applies
+   * when a directory sync adds a user to a listed group, or first includes a member who was added another way; adding a
+   * member any other way does not itself change how they sign in. A user who is no longer in any listed group returns
+   * to SSO.
+   */
   readonly provision_email_signup_groups?: string | null
 
   /**
    * Comma-separated list of group names used to grant or remove Read-Only Site Admin access for users on this SSO
-   * provider. When this list is nonempty and a directory sync changes a user's group membership, membership in at least
-   * one listed group grants this access; membership in none removes it, including access granted manually. Directory
-   * syncs include SCIM requests from any provider on the site, LDAP syncs, and sign-ins that set the user's groups from
-   * the identity provider. Membership changes made any other way, including through the web app, API, SDKs, or CLI, do
-   * not affect administrator access.
+   * provider. A directory sync that adds a user to a listed group, or first includes a member who was added another
+   * way, grants this access. When this list is nonempty, a directory sync that changes a user's groups and leaves them
+   * in no listed group removes it, including access granted manually. Directory syncs include SCIM requests from any
+   * provider on the site, LDAP syncs, and sign-ins that set the user's groups from the identity provider. Membership
+   * changes made any other way, including through the web app, API, SDKs, or CLI, do not affect administrator access.
    */
   readonly provision_readonly_site_admin_groups?: string | null
 
   /**
-   * Comma-separated list of group names used to grant or remove Site Admin access for users on this SSO provider. When
-   * this list is nonempty and a directory sync changes a user's group membership, membership in at least one listed
-   * group grants this access; membership in none removes it, including access granted manually. Directory syncs include
-   * SCIM requests from any provider on the site, LDAP syncs, and sign-ins that set the user's groups from the identity
-   * provider. Membership changes made any other way, including through the web app, API, SDKs, or CLI, do not affect
-   * administrator access.
+   * Comma-separated list of group names used to grant or remove Site Admin access for users on this SSO provider. A
+   * directory sync that adds a user to a listed group, or first includes a member who was added another way, grants
+   * this access. When this list is nonempty, a directory sync that changes a user's groups and leaves them in no listed
+   * group removes it, including access granted manually. Directory syncs include SCIM requests from any provider on the
+   * site, LDAP syncs, and sign-ins that set the user's groups from the identity provider. Membership changes made any
+   * other way, including through the web app, API, SDKs, or CLI, do not affect administrator access.
    */
   readonly provision_site_admin_groups?: string | null
 
-  /** Comma-separated list of group names whose members will be provisioned as Group Admins. */
+  /**
+   * Comma-separated list of group names whose members become Group Admins of that group when a directory sync adds
+   * them, or first includes them after they were added another way.
+   */
   readonly provision_group_admin_groups?: string | null
 
   readonly provision_attachments_permission?: boolean | null
@@ -305,30 +313,38 @@ declare class SsoStrategy {
    */
   getProvisionGroupRequired(): string | null | undefined
 
-  /** Comma-separated list of group names whose members will be created with email_signup authentication. */
+  /**
+   * Comma-separated list of group names whose members sign in with email_signup authentication instead of SSO. Applies
+   * when a directory sync adds a user to a listed group, or first includes a member who was added another way; adding a
+   * member any other way does not itself change how they sign in. A user who is no longer in any listed group returns
+   * to SSO.
+   */
   getProvisionEmailSignupGroups(): string | null | undefined
 
   /**
    * Comma-separated list of group names used to grant or remove Read-Only Site Admin access for users on this SSO
-   * provider. When this list is nonempty and a directory sync changes a user's group membership, membership in at least
-   * one listed group grants this access; membership in none removes it, including access granted manually. Directory
-   * syncs include SCIM requests from any provider on the site, LDAP syncs, and sign-ins that set the user's groups from
-   * the identity provider. Membership changes made any other way, including through the web app, API, SDKs, or CLI, do
-   * not affect administrator access.
+   * provider. A directory sync that adds a user to a listed group, or first includes a member who was added another
+   * way, grants this access. When this list is nonempty, a directory sync that changes a user's groups and leaves them
+   * in no listed group removes it, including access granted manually. Directory syncs include SCIM requests from any
+   * provider on the site, LDAP syncs, and sign-ins that set the user's groups from the identity provider. Membership
+   * changes made any other way, including through the web app, API, SDKs, or CLI, do not affect administrator access.
    */
   getProvisionReadonlySiteAdminGroups(): string | null | undefined
 
   /**
-   * Comma-separated list of group names used to grant or remove Site Admin access for users on this SSO provider. When
-   * this list is nonempty and a directory sync changes a user's group membership, membership in at least one listed
-   * group grants this access; membership in none removes it, including access granted manually. Directory syncs include
-   * SCIM requests from any provider on the site, LDAP syncs, and sign-ins that set the user's groups from the identity
-   * provider. Membership changes made any other way, including through the web app, API, SDKs, or CLI, do not affect
-   * administrator access.
+   * Comma-separated list of group names used to grant or remove Site Admin access for users on this SSO provider. A
+   * directory sync that adds a user to a listed group, or first includes a member who was added another way, grants
+   * this access. When this list is nonempty, a directory sync that changes a user's groups and leaves them in no listed
+   * group removes it, including access granted manually. Directory syncs include SCIM requests from any provider on the
+   * site, LDAP syncs, and sign-ins that set the user's groups from the identity provider. Membership changes made any
+   * other way, including through the web app, API, SDKs, or CLI, do not affect administrator access.
    */
   getProvisionSiteAdminGroups(): string | null | undefined
 
-  /** Comma-separated list of group names whose members will be provisioned as Group Admins. */
+  /**
+   * Comma-separated list of group names whose members become Group Admins of that group when a directory sync adds
+   * them, or first includes them after they were added another way.
+   */
   getProvisionGroupAdminGroups(): string | null | undefined
 
   getProvisionAttachmentsPermission(): boolean | null | undefined
@@ -535,30 +551,39 @@ declare namespace SsoStrategy {
      */
     provision_group_required?: string | null
 
-    /** Comma-separated list of group names whose members will be created with email_signup authentication. */
+    /**
+     * Comma-separated list of group names whose members sign in with email_signup authentication instead of SSO.
+     * Applies when a directory sync adds a user to a listed group, or first includes a member who was added another
+     * way; adding a member any other way does not itself change how they sign in. A user who is no longer in any listed
+     * group returns to SSO.
+     */
     provision_email_signup_groups?: string | null
 
     /**
      * Comma-separated list of group names used to grant or remove Read-Only Site Admin access for users on this SSO
-     * provider. When this list is nonempty and a directory sync changes a user's group membership, membership in at
-     * least one listed group grants this access; membership in none removes it, including access granted manually.
-     * Directory syncs include SCIM requests from any provider on the site, LDAP syncs, and sign-ins that set the user's
-     * groups from the identity provider. Membership changes made any other way, including through the web app, API,
-     * SDKs, or CLI, do not affect administrator access.
+     * provider. A directory sync that adds a user to a listed group, or first includes a member who was added another
+     * way, grants this access. When this list is nonempty, a directory sync that changes a user's groups and leaves
+     * them in no listed group removes it, including access granted manually. Directory syncs include SCIM requests from
+     * any provider on the site, LDAP syncs, and sign-ins that set the user's groups from the identity provider.
+     * Membership changes made any other way, including through the web app, API, SDKs, or CLI, do not affect
+     * administrator access.
      */
     provision_readonly_site_admin_groups?: string | null
 
     /**
-     * Comma-separated list of group names used to grant or remove Site Admin access for users on this SSO provider.
-     * When this list is nonempty and a directory sync changes a user's group membership, membership in at least one
-     * listed group grants this access; membership in none removes it, including access granted manually. Directory
-     * syncs include SCIM requests from any provider on the site, LDAP syncs, and sign-ins that set the user's groups
-     * from the identity provider. Membership changes made any other way, including through the web app, API, SDKs, or
-     * CLI, do not affect administrator access.
+     * Comma-separated list of group names used to grant or remove Site Admin access for users on this SSO provider. A
+     * directory sync that adds a user to a listed group, or first includes a member who was added another way, grants
+     * this access. When this list is nonempty, a directory sync that changes a user's groups and leaves them in no
+     * listed group removes it, including access granted manually. Directory syncs include SCIM requests from any
+     * provider on the site, LDAP syncs, and sign-ins that set the user's groups from the identity provider. Membership
+     * changes made any other way, including through the web app, API, SDKs, or CLI, do not affect administrator access.
      */
     provision_site_admin_groups?: string | null
 
-    /** Comma-separated list of group names whose members will be provisioned as Group Admins. */
+    /**
+     * Comma-separated list of group names whose members become Group Admins of that group when a directory sync adds
+     * them, or first includes them after they were added another way.
+     */
     provision_group_admin_groups?: string | null
 
     provision_attachments_permission?: boolean | null
