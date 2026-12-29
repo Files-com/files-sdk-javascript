@@ -26,7 +26,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 // The SHA-256 of the whole Swagger document this SDK was generated from.
-const SWAGGER_SHA256 = '9fc8948df96141fe7bf9c4dcf1a3a6db29e298b636f96302b846456e3cb0f30d'
+const SWAGGER_SHA256 = '387747bf29d6c4920ff1b603ccb3bc7ecab1c65bdbcd53daa1b2908ec927be5e'
 
 // What the generator found that schema lacks of this test's contract, or has changed: none for a schema with all of
 // it. With any, the test refuses to run (refuseIncompleteContract), and the values below it could not find are null.

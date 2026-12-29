@@ -124,6 +124,16 @@ declare namespace InboxUpload {
      * `created_at`.
      */
     filter_lteq?: Files.JsonObject
+
+    /**
+     * ID of the associated Inbox. Either this or `inbox_registration_id` is required if the user is not a Site Admin.
+     */
+    inbox_id?: number
+
+    /**
+     * ID of the associated Inbox Registration. Either this or `inbox_id` is required if the user is not a Site Admin.
+     */
+    inbox_registration_id?: number
   }
 }
 

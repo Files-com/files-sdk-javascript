@@ -724,6 +724,7 @@ declare namespace AutomationVersion {
 
         destination_replace_to?: string
 
+        /** @defaultValue false */
         overwrite_files?: boolean
 
         always_overwrite_size_matching_files?: boolean
@@ -759,6 +760,7 @@ declare namespace AutomationVersion {
 
         destination_replace_to?: string
 
+        /** @defaultValue false */
         overwrite_files?: boolean
 
         rename_on_conflict?: boolean

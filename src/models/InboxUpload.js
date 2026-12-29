@@ -76,6 +76,8 @@ class InboxUpload {
   //   filter_gteq - object - If set, return records where the specified field is greater than or equal the supplied value. Valid fields are `created_at`.
   //   filter_lt - object - If set, return records where the specified field is less than the supplied value. Valid fields are `created_at`.
   //   filter_lteq - object - If set, return records where the specified field is less than or equal the supplied value. Valid fields are `created_at`.
+  //   inbox_id - int64 - ID of the associated Inbox. Either this or `inbox_registration_id` is required if the user is not a Site Admin.
+  //   inbox_registration_id - int64 - ID of the associated Inbox Registration. Either this or `inbox_id` is required if the user is not a Site Admin.
   static list = async (params = {}, options = {}) => {
     if (params.cursor !== undefined && params.cursor !== null && !isString(params.cursor)) {
       throw new errors.InvalidParameterError(`Bad parameter: cursor must be of type String, received ${getType(params.cursor)}`)
@@ -83,6 +85,14 @@ class InboxUpload {
 
     if (params.per_page !== undefined && params.per_page !== null && !isInt(params.per_page)) {
       throw new errors.InvalidParameterError(`Bad parameter: per_page must be of type Int, received ${getType(params.per_page)}`)
+    }
+
+    if (params.inbox_id !== undefined && params.inbox_id !== null && !isInt(params.inbox_id)) {
+      throw new errors.InvalidParameterError(`Bad parameter: inbox_id must be of type Int, received ${getType(params.inbox_id)}`)
+    }
+
+    if (params.inbox_registration_id !== undefined && params.inbox_registration_id !== null && !isInt(params.inbox_registration_id)) {
+      throw new errors.InvalidParameterError(`Bad parameter: inbox_registration_id must be of type Int, received ${getType(params.inbox_registration_id)}`)
     }
 
     const response = await Api.sendRequest('/inbox_uploads', 'GET', params, options)
