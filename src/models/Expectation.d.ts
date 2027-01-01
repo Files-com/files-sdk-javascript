@@ -677,9 +677,6 @@ declare namespace Expectation {
      * validation in criteria v2.
      */
     criteria?: Expectation.Criteria
-
-    /** Workspace ID. `0` means the default workspace. */
-    workspace_id?: number
   }
 
   type ScheduleTimeExceptions = Array<{

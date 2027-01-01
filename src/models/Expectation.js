@@ -350,7 +350,6 @@ class Expectation {
   //   inactivity_interval - int64 - How many quiet seconds are required before final closure.
   //   max_open_interval - int64 - Hard-stop duration in seconds for unscheduled expectations.
   //   criteria - object - Versioned success criteria definition for the expectation, including optional Files Transform Script content validation in criteria v2.
-  //   workspace_id - int64 - Workspace ID. `0` means the default workspace.
   update = async (params = {}) => {
     if (!this.attributes.id) {
       throw new errors.EmptyPropertyError('Current object has no id')
@@ -449,10 +448,6 @@ class Expectation {
 
     if (params.max_open_interval !== undefined && params.max_open_interval !== null && !isInt(params.max_open_interval)) {
       throw new errors.InvalidParameterError(`Bad parameter: max_open_interval must be of type Int, received ${getType(params.max_open_interval)}`)
-    }
-
-    if (params.workspace_id !== undefined && params.workspace_id !== null && !isInt(params.workspace_id)) {
-      throw new errors.InvalidParameterError(`Bad parameter: workspace_id must be of type Int, received ${getType(params.workspace_id)}`)
     }
 
     if (!params.id) {
